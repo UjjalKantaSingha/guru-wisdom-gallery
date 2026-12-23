@@ -41,17 +41,17 @@ function AdminOverview() {
 
   const cards = [
     { label: "Quotes", value: s?.quotes, to: "/admin/quotes" },
-    { label: "Photographs", value: s?.photos, to: "/admin/gallery" },
+    { label: "Photographs", value: s?.photos, to: "/admin" },
     { label: "Videos", value: s?.videos, to: "/admin/videos" },
     { label: "Categories", value: s?.categories, to: "/admin/categories" },
     { label: "Scheduled daily quotes", value: s?.scheduled, to: "/admin/daily" },
-    { label: "Poster designs", value: s?.posters, to: "/admin/posters" },
+    { label: "Poster designs", value: s?.posters, to: "/admin" },
   ] as const;
 
   const steps = [
-    { done: identity.guruName !== d.guruName, label: "Add your Guru's name and introduction", to: "/admin/appearance" },
-    { done: identity.guruPhotoUrl !== "", label: "Upload your Guru's profile photograph", to: "/admin/appearance" },
-    { done: identity.iconUrl !== "" || identity.logoUrl !== "", label: "Upload the app logo and icon", to: "/admin/appearance" },
+    { done: identity.guruName !== d.guruName, label: "Add your Guru's name and introduction", to: "/admin" },
+    { done: identity.guruPhotoUrl !== "", label: "Upload your Guru's profile photograph", to: "/admin" },
+    { done: identity.iconUrl !== "" || identity.logoUrl !== "", label: "Upload the app logo and icon", to: "/admin" },
     { done: (s?.quotes ?? 0) - (s?.samples ?? 0) >= 30, label: "Add at least one month of authentic quotes (30)", to: "/admin/quotes" },
     { done: (s?.samples ?? 0) === 0 && s !== undefined, label: "Remove the sample quotes", to: "/admin/quotes" },
     { done: (s?.scheduled ?? 0) > 0, label: "Schedule daily quotes for upcoming dates", to: "/admin/daily" },

@@ -11,10 +11,7 @@ const NAV = [
   { to: "/admin/quotes", label: "Quotes" },
   { to: "/admin/categories", label: "Categories" },
   { to: "/admin/daily", label: "Daily quote" },
-  { to: "/admin/gallery", label: "Gallery" },
   { to: "/admin/videos", label: "Videos" },
-  { to: "/admin/posters", label: "Poster designs" },
-  { to: "/admin/appearance", label: "Branding & theme" },
 ] as const;
 
 // Administrator-only area. The database enforces the same rule on every change, so this
