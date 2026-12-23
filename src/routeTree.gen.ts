@@ -22,6 +22,8 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin.categories'
 import { Route as AuthenticatedAdminDailyRouteImport } from './routes/_authenticated/admin.daily'
+import { Route as AuthenticatedAdminDetailsRouteImport } from './routes/_authenticated/admin.details'
+import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
 import { Route as AuthenticatedAdminQuotesRouteImport } from './routes/_authenticated/admin.quotes'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
 import { Route as ApiPublicManifestDotwebmanifestRouteImport } from './routes/api/public/manifest[.]webmanifest'
@@ -92,6 +94,18 @@ const AuthenticatedAdminDailyRoute = AuthenticatedAdminDailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminDetailsRoute =
+  AuthenticatedAdminDetailsRouteImport.update({
+    id: '/details',
+    path: '/details',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminGalleryRoute =
+  AuthenticatedAdminGalleryRouteImport.update({
+    id: '/gallery',
+    path: '/gallery',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminQuotesRoute =
   AuthenticatedAdminQuotesRouteImport.update({
     id: '/quotes',
@@ -128,6 +142,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
+  '/admin/details': typeof AuthenticatedAdminDetailsRoute
+  '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -145,6 +161,8 @@ export interface FileRoutesByTo {
   '/videos': typeof VideosRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
+  '/admin/details': typeof AuthenticatedAdminDetailsRoute
+  '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -165,6 +183,8 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/daily': typeof AuthenticatedAdminDailyRoute
+  '/_authenticated/admin/details': typeof AuthenticatedAdminDetailsRoute
+  '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -185,6 +205,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/categories'
     | '/admin/daily'
+    | '/admin/details'
+    | '/admin/gallery'
     | '/admin/quotes'
     | '/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -202,6 +224,8 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/categories'
     | '/admin/daily'
+    | '/admin/details'
+    | '/admin/gallery'
     | '/admin/quotes'
     | '/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -221,6 +245,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/daily'
+    | '/_authenticated/admin/details'
+    | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/quotes'
     | '/_authenticated/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -335,6 +361,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDailyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/details': {
+      id: '/_authenticated/admin/details'
+      path: '/details'
+      fullPath: '/admin/details'
+      preLoaderRoute: typeof AuthenticatedAdminDetailsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/gallery': {
+      id: '/_authenticated/admin/gallery'
+      path: '/gallery'
+      fullPath: '/admin/gallery'
+      preLoaderRoute: typeof AuthenticatedAdminGalleryRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/quotes': {
       id: '/_authenticated/admin/quotes'
       path: '/quotes'
@@ -369,6 +409,8 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCategoriesRoute: typeof AuthenticatedAdminCategoriesRoute
   AuthenticatedAdminDailyRoute: typeof AuthenticatedAdminDailyRoute
+  AuthenticatedAdminDetailsRoute: typeof AuthenticatedAdminDetailsRoute
+  AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
   AuthenticatedAdminQuotesRoute: typeof AuthenticatedAdminQuotesRoute
   AuthenticatedAdminVideosRoute: typeof AuthenticatedAdminVideosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -377,6 +419,8 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCategoriesRoute: AuthenticatedAdminCategoriesRoute,
   AuthenticatedAdminDailyRoute: AuthenticatedAdminDailyRoute,
+  AuthenticatedAdminDetailsRoute: AuthenticatedAdminDetailsRoute,
+  AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
   AuthenticatedAdminQuotesRoute: AuthenticatedAdminQuotesRoute,
   AuthenticatedAdminVideosRoute: AuthenticatedAdminVideosRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

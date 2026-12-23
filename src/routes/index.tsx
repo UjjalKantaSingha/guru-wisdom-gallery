@@ -1,16 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Brush, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import bannerAsset from "@/assets/temple-banner.jpg.asset.json";
 import { AppShell } from "@/components/AppShell";
+import { GuruPlaceholder } from "@/components/GuruPlaceholder";
 import { PhotoLightbox } from "@/components/PhotoLightbox";
 import { QuoteCard } from "@/components/QuoteCard";
 import { ReminderButton } from "@/components/ReminderButton";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/ui/button";
-import { VideoCard } from "@/components/VideoCard";
 import { useSettings } from "@/hooks/use-settings";
 import { istDate } from "@/lib/daily";
 import {
@@ -20,7 +19,6 @@ import {
   latestQuotesQuery,
   photosQuery,
   settingsQuery,
-  videosQuery,
 } from "@/lib/data";
 import { pageHead } from "@/lib/head";
 import { usePrefs } from "@/lib/prefs";
@@ -36,7 +34,6 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(featuredQuotesQuery),
       queryClient.ensureQueryData(latestQuotesQuery(settings.home.latestCount)),
       queryClient.ensureQueryData(photosQuery),
-      queryClient.ensureQueryData(videosQuery),
     ]);
     return { appName: settings.identity.appName, subtitle: settings.identity.subtitle, date };
   },
@@ -47,7 +44,7 @@ export const Route = createFileRoute("/")({
   notFoundComponent: () => <p className="p-8 text-center text-muted-foreground">Page not found.</p>,
 });
 
-function ViewAll({ to, label }: { to: "/quotes" | "/gallery" | "/videos"; label: string }) {
+function ViewAll({ to, label }: { to: "/quotes" | "/gallery"; label: string }) {
   return (
     <Button asChild variant="link" className="h-auto p-0 text-primary">
       <Link to={to}>{label} →</Link>
@@ -65,11 +62,11 @@ function HomePage() {
   const featured = useSuspenseQuery(featuredQuotesQuery).data;
   const latest = useSuspenseQuery(latestQuotesQuery(home.latestCount)).data;
   const photos = useSuspenseQuery(photosQuery).data;
-  const videos = useSuspenseQuery(videosQuery).data;
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   const title = (key: SectionKey) => pick(home.titles[key].en, home.titles[key].hi);
   const previewPhotos = photos.slice(0, 8);
+  const showBanner = home.showBanner && identity.bannerUrl !== "";
   const guru = pick(identity.guruName, identity.guruNameHi);
   const dailyText = daily.quote ? pick(daily.quote.text_en, daily.quote.text_hi) : "";
 
@@ -135,7 +132,7 @@ function HomePage() {
                   src={p.url}
                   alt={pick(p.caption_en, p.caption_hi)}
                   loading="lazy"
-                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="size-full object-cover"
                 />
               </button>
             ))}
@@ -146,30 +143,9 @@ function HomePage() {
         <PhotoLightbox photos={previewPhotos} index={lightbox} onIndexChange={setLightbox} />
       </section>
     ),
-    videos: (
-      <section>
-        <SectionHeader title={title("videos")} action={<ViewAll to="/videos" label={t("viewAll")} />} />
-        {videos.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.slice(0, 3).map((v) => (
-              <VideoCard key={v.id} video={v} />
-            ))}
-          </div>
-        ) : (
-          <p className="card-sacred p-8 text-center text-muted-foreground">{t("noVideos")}</p>
-        )}
-      </section>
-    ),
-    poster: (
-      <section className="bg-sacred flex flex-col items-center gap-4 rounded-[calc(var(--radius)+10px)] p-8 text-center shadow-card sm:p-12">
-        <Brush className="size-9 opacity-80" aria-hidden="true" />
-        <h2 className="font-display text-3xl font-semibold sm:text-4xl">{title("poster")}</h2>
-        <p className="max-w-md text-primary-foreground/85">{t("posterHint")}</p>
-        <Button asChild size="lg" variant="secondary" className="rounded-full">
-          <Link to="/poster">{t("createPoster")}</Link>
-        </Button>
-      </section>
-    ),
+    // Videos and the poster creator are hidden for now.
+    videos: null,
+    poster: null,
     favorites: (
       <section className="card-sacred grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-6">
         <div className="min-w-0">
@@ -188,10 +164,10 @@ function HomePage() {
   return (
     <AppShell>
       <section className="relative isolate">
-        {home.showBanner ? (
+        {showBanner ? (
           <div className="relative h-52 overflow-hidden sm:h-72 lg:h-96">
             <img
-              src={identity.bannerUrl || bannerAsset.url}
+              src={identity.bannerUrl}
               alt=""
               fetchPriority="high"
               width={1600}
@@ -203,21 +179,25 @@ function HomePage() {
         ) : (
           <div className="h-10" />
         )}
-        <div className={`mx-auto flex max-w-3xl flex-col items-center px-5 text-center ${home.showBanner ? "-mt-20 sm:-mt-24" : ""}`}>
-          <img
-            src={identity.guruPhotoUrl || "/icon-512.png"}
-            alt={guru}
-            width={176}
-            height={176}
-            className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
-          />
+        <div className={`mx-auto flex max-w-3xl flex-col items-center px-5 text-center ${showBanner ? "-mt-20 sm:-mt-24" : ""}`}>
+          {identity.guruPhotoUrl ? (
+            <img
+              src={identity.guruPhotoUrl}
+              alt={guru}
+              width={176}
+              height={176}
+              className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
+            />
+          ) : (
+            <GuruPlaceholder className="ring-gold relative size-36 rounded-full sm:size-44" />
+          )}
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-primary">
             {pick(identity.guruTitle, identity.guruTitleHi)}
           </p>
-          <h1 className="animate-fade-up mt-2 font-display text-4xl font-semibold leading-tight text-foreground sm:text-6xl">
+          <h1 className="mt-2 font-display text-4xl font-semibold leading-tight text-foreground sm:text-6xl">
             {guru}
           </h1>
-          <p className="animate-fade-up mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {pick(identity.introEn, identity.introHi)}
           </p>
           <div role="group" aria-label={t("language")} className="mt-6 inline-flex rounded-full border border-border bg-card p-1 shadow-sm">

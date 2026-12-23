@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { Brush, Copy, Facebook, Heart, MessageCircle, Share2 } from "lucide-react";
+import { Copy, Facebook, Heart, MessageCircle, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -133,11 +132,6 @@ export function QuoteCard({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button asChild variant="ghost" size="icon" className={iconBtn} aria-label={t("makePoster")}>
-            <Link to="/poster" search={{ quote: quote.id }}>
-              <Brush />
-            </Link>
-          </Button>
         </div>
       </div>
     </article>

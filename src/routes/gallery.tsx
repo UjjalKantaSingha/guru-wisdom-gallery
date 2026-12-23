@@ -80,7 +80,7 @@ function GalleryPage() {
                     src={p.url}
                     alt={caption}
                     loading={i < 4 ? "eager" : "lazy"}
-                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="size-full object-cover"
                   />
                   {caption ? (
                     <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-foreground/80 to-transparent p-3 pt-8 text-left text-xs font-medium text-background">

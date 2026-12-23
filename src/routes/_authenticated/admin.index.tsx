@@ -41,21 +41,18 @@ function AdminOverview() {
 
   const cards = [
     { label: "Quotes", value: s?.quotes, to: "/admin/quotes" },
-    { label: "Photographs", value: s?.photos, to: "/admin" },
-    { label: "Videos", value: s?.videos, to: "/admin/videos" },
+    { label: "Photographs", value: s?.photos, to: "/admin/gallery" },
     { label: "Categories", value: s?.categories, to: "/admin/categories" },
     { label: "Scheduled daily quotes", value: s?.scheduled, to: "/admin/daily" },
-    { label: "Poster designs", value: s?.posters, to: "/admin" },
   ] as const;
 
   const steps = [
-    { done: identity.guruName !== d.guruName, label: "Add your Guru's name and introduction", to: "/admin" },
-    { done: identity.guruPhotoUrl !== "", label: "Upload your Guru's profile photograph", to: "/admin" },
-    { done: identity.iconUrl !== "" || identity.logoUrl !== "", label: "Upload the app logo and icon", to: "/admin" },
+    { done: identity.guruName !== d.guruName, label: "Add your Guru's name and introduction", to: "/admin/details" },
+    { done: identity.guruPhotoUrl !== "", label: "Upload your Guru's profile photograph", to: "/admin/details" },
+    { done: (s?.photos ?? 0) > 4, label: "Upload your photographs", to: "/admin/gallery" },
     { done: (s?.quotes ?? 0) - (s?.samples ?? 0) >= 30, label: "Add at least one month of authentic quotes (30)", to: "/admin/quotes" },
     { done: (s?.samples ?? 0) === 0 && s !== undefined, label: "Remove the sample quotes", to: "/admin/quotes" },
     { done: (s?.scheduled ?? 0) > 0, label: "Schedule daily quotes for upcoming dates", to: "/admin/daily" },
-    { done: (s?.videos ?? 0) > 0, label: "Add video discourses", to: "/admin/videos" },
   ] as const;
 
   return (
@@ -66,7 +63,7 @@ function AdminOverview() {
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {cards.map((c) => (
-          <Link key={c.label} to={c.to} className="card-sacred p-5 transition-transform hover:-translate-y-0.5">
+          <Link key={c.label} to={c.to} className="card-sacred p-5">
             <p className="font-display text-4xl font-semibold text-primary">{c.value ?? "–"}</p>
             <p className="mt-1 text-sm text-muted-foreground">{c.label}</p>
           </Link>

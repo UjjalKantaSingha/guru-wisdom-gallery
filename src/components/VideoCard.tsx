@@ -18,12 +18,12 @@ export function VideoCard({ video }: { video: Video }) {
       <button
         type="button"
         onClick={() => (id ? setOpen(true) : window.open(video.youtube_url, "_blank", "noopener"))}
-        className="card-sacred group flex w-full flex-col overflow-hidden text-left transition-transform hover:-translate-y-0.5"
+        className="card-sacred group flex w-full flex-col overflow-hidden text-left"
         aria-label={`${t("watch")}: ${title}`}
       >
         <span className="relative block aspect-video w-full overflow-hidden bg-muted">
           {id ? (
-            <img src={youtubeThumb(id)} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src={youtubeThumb(id)} alt="" loading="lazy" className="size-full object-cover" />
           ) : null}
           <span className="absolute inset-0 flex items-center justify-center bg-foreground/15">
             <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">

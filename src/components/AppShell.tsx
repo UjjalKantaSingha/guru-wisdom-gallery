@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Brush, Heart, Home, Images, LayoutDashboard, LogOut, Moon, PlayCircle, Quote, Sun, User } from "lucide-react";
+import { Heart, Home, Images, LayoutDashboard, LogOut, Moon, Quote, Sun, User } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,8 +19,7 @@ const NAV = [
   { to: "/", key: "home", icon: Home },
   { to: "/quotes", key: "quotes", icon: Quote },
   { to: "/gallery", key: "gallery", icon: Images },
-  { to: "/poster", key: "posters", icon: Brush },
-  { to: "/videos", key: "videos", icon: PlayCircle },
+  { to: "/favorites", key: "favorites", icon: Heart },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -135,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map((item) => (
             <Link
               key={item.to}

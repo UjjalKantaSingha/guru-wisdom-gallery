@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Splash } from "@/components/Splash";
 import { ThemeStyle } from "@/components/ThemeStyle";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -108,7 +107,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         { rel: "stylesheet", href: FONTS_URL },
         { rel: "stylesheet", href: appCss },
-        { rel: "icon", type: "image/png", href: identity.faviconUrl || "/favicon.png" },
+        identity.faviconUrl
+          ? { rel: "icon", type: "image/png", href: identity.faviconUrl }
+          : { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "apple-touch-icon", href: identity.icon192Url || "/icon-192.png" },
         { rel: "manifest", href: "/api/public/manifest.webmanifest" },
       ],
@@ -154,7 +155,6 @@ function AppProviders() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <Toaster position="top-center" />
-        <Splash identity={settings.identity} />
       </AuthProvider>
     </PrefsProvider>
   );
