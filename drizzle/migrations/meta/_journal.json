@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798000238113,
+      "tag": "0000_init_devotional_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798000285345,
+      "tag": "0001_media_public_read",
+      "breakpoints": true
+    }
+  ]
+}
