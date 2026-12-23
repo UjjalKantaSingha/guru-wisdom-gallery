@@ -10,15 +10,14 @@ export const Route = createFileRoute("/api/public/media/$")({
         if (!/^[a-z0-9-]+\/[a-z0-9-]+\.[a-z0-9]+$/i.test(path)) {
           return new Response("Not found", { status: 404 });
         }
-        const base = process.env["SUPABASE_URL"];
-        const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-        if (!base || !key) return new Response("Storage unavailable", { status: 503 });
-        const res = await fetch(`${base}/storage/v1/object/media/${path}`, { headers: { apikey: key } });
-        const type = res.headers.get("content-type") ?? "";
-        if (!res.ok || !res.body || !type.startsWith("image/")) {
+        // Storage itself is private; this route is the only way pictures leave it.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data, error } = await supabaseAdmin.storage.from("media").download(path);
+        if (error || !data || !data.type.startsWith("image/")) {
           return new Response("Not found", { status: 404 });
         }
-        return new Response(res.body, {
+        const type = data.type;
+        return new Response(data, {
           headers: {
             "content-type": type,
             "cache-control": "public, max-age=31536000, immutable",
