@@ -205,12 +205,12 @@ function obj(v: unknown): Record<string, unknown> {
 // Copies saved values over the defaults, keeping only keys of the expected primitive type.
 function mergeGroup<T extends object>(def: T, raw: unknown): T {
   const r = obj(raw);
-  const out: Record<string, unknown> = { ...def };
+  const out: Record<string, unknown> = { ...(def as Record<string, unknown>) };
   for (const [k, dv] of Object.entries(def)) {
     const rv = r[k];
     if (rv !== undefined && typeof dv !== "object" && typeof rv === typeof dv) out[k] = rv;
   }
-  return out as T;
+  return out as unknown as T;
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;

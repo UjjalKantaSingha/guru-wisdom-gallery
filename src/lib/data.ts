@@ -32,8 +32,9 @@ export function cleanTerm(q: string): string {
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   queryFn: async () => {
-    const row = ok(await supabase.from("app_settings").select("data").eq("id", 1).maybeSingle());
-    return mergeSettings(row?.data);
+    const res = await supabase.from("app_settings").select("data").eq("id", 1).maybeSingle();
+    if (res.error) throw new Error(res.error.message);
+    return mergeSettings(res.data?.data);
   },
   staleTime: 60_000,
 });
