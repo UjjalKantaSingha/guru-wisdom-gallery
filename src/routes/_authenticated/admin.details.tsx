@@ -24,7 +24,7 @@ function AdminDetails() {
     await run(async () => {
       if (!draft.appName.trim()) throw new Error("Add the app name");
       if (!draft.guruName.trim()) throw new Error("Add your Guru's name");
-      const data = { ...settings, identity: draft } as unknown as Json;
+      const data = { ...settings, identity: draft } as unknown as NonNullable<Json>;
       ok(await supabase.from("app_settings").upsert({ id: 1, data, updated_at: new Date().toISOString() }).select("id"));
     }, "Changes saved");
   }
