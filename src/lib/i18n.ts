@@ -84,6 +84,8 @@ const en = {
   passwordUpdated: "Password updated",
   welcomeBack: "Welcome",
   authIntro: "Sign in to save favorites.",
+  photoQuotes: "Photo Quotes",
+  noPhotoQuotes: "No photo quotes yet.",
 } as const;
 
 export type TKey = keyof typeof en;
@@ -172,6 +174,8 @@ const hi: Record<TKey, string> = {
   passwordUpdated: "पासवर्ड बदल दिया गया",
   welcomeBack: "स्वागत है",
   authIntro: "पसंदीदा सहेजने के लिए साइन इन करें।",
+  photoQuotes: "फोटो सुविचार",
+  noPhotoQuotes: "अभी कोई फोटो सुविचार नहीं है।",
 };
 
 export const DICT: Record<Lang, Record<TKey, string>> = { en, hi };

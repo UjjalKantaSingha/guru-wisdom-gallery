@@ -11,6 +11,7 @@ export type Category = Tables<"categories">;
 export type Album = Tables<"albums">;
 export type Photo = Tables<"photos">;
 export type Video = Tables<"videos">;
+export type PhotoQuote = Tables<"photo_quotes">;
 export type PosterTemplate = Tables<"poster_templates">;
 export type DailyRow = Tables<"daily_quotes">;
 
@@ -148,6 +149,20 @@ export const photosQuery = queryOptions({
         .from("photos")
         .select("*")
         .order("sort_order")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(1000),
+    ),
+});
+
+export const photoQuotesQuery = queryOptions({
+  queryKey: ["photo-quotes"],
+  queryFn: async () =>
+    ok(
+      await supabase
+        .from("photo_quotes")
+        .select("*")
+        .order("quote_date", { ascending: false })
         .order("created_at", { ascending: false })
         .order("id")
         .limit(1000),

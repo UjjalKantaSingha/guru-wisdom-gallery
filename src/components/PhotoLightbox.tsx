@@ -1,23 +1,36 @@
-import { ChevronLeft, ChevronRight, Download, Share2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, MessageCircle, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { useSettings } from "@/hooks/use-settings";
-import type { Photo } from "@/lib/data";
 import { usePrefs } from "@/lib/prefs";
-import { downloadBlob, fetchBlob, shareFile, shareOrCopy } from "@/lib/share";
+import { downloadBlob, fetchBlob, shareFile, shareOrCopy, whatsappUrl } from "@/lib/share";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+
+export interface LightboxItem {
+  url: string;
+  caption_en: string;
+  caption_hi: string;
+  description_en: string;
+  description_hi: string;
+}
 
 /** Full-screen photo viewer with previous/next, download and share. */
 export function PhotoLightbox({
   photos,
   index,
   onIndexChange,
+  whatsapp = false,
+  alwaysDownload = false,
 }: {
-  photos: Photo[];
+  photos: LightboxItem[];
   index: number | null;
   onIndexChange: (i: number | null) => void;
+  /** Adds a WhatsApp button next to the general share button. */
+  whatsapp?: boolean;
+  /** Shows the download button whatever the gallery download setting says. */
+  alwaysDownload?: boolean;
 }) {
   const { identity, general } = useSettings();
   const { t, pick } = usePrefs();
@@ -55,6 +68,22 @@ export function PhotoLightbox({
     if (r === "failed") toast.error(t("shareFailed"));
   }
 
+  // Sends the picture itself where the phone allows it (choose WhatsApp in the list that
+  // opens); otherwise opens WhatsApp with the title and a link to the picture.
+  async function shareWhatsapp() {
+    if (!photo) return;
+    const text = [caption, identity.appName].filter(Boolean).join(" \u2014 ");
+    try {
+      const blob = await fetchBlob(photo.url);
+      const ext = blob.type.split("/")[1] ?? "jpg";
+      if (await shareFile(blob, `photo-quote.${ext}`, text)) return;
+    } catch {
+      // fall through to the link
+    }
+    const link = whatsappUrl(`${text}\n${new URL(photo.url, window.location.origin).toString()}`);
+    if (!window.open(link, "_blank", "noopener")) window.location.href = link;
+  }
+
   return (
     <Dialog open={photo !== undefined} onOpenChange={(o) => (o ? undefined : onIndexChange(null))}>
       <DialogPortal>
@@ -69,7 +98,12 @@ export function PhotoLightbox({
           <DialogTitle className="sr-only">{caption || t("gallery")}</DialogTitle>
           <DialogDescription className="sr-only">{description || caption || t("gallery")}</DialogDescription>
           <div className="flex items-center justify-end gap-1 p-3">
-            {general.allowPhotoDownload ? (
+            {whatsapp ? (
+              <Button variant="ghost" size="sm" className="rounded-full border border-white/40 px-3 text-white hover:bg-white/15 hover:text-white" onClick={() => void shareWhatsapp()}>
+                <MessageCircle /> {t("whatsapp")}
+              </Button>
+            ) : null}
+            {general.allowPhotoDownload || alwaysDownload ? (
               <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/15 hover:text-white" aria-label={t("download")} onClick={() => void download()}>
                 <Download />
               </Button>

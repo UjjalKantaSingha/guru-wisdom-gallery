@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as PhotoQuotesRouteImport } from './routes/photo-quotes'
 import { Route as PosterRouteImport } from './routes/poster'
 import { Route as QuotesRouteImport } from './routes/quotes'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -24,6 +25,7 @@ import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminDailyRouteImport } from './routes/_authenticated/admin.daily'
 import { Route as AuthenticatedAdminDetailsRouteImport } from './routes/_authenticated/admin.details'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
+import { Route as AuthenticatedAdminPhotoQuotesRouteImport } from './routes/_authenticated/admin.photo-quotes'
 import { Route as AuthenticatedAdminQuotesRouteImport } from './routes/_authenticated/admin.quotes'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
 import { Route as ApiPublicManifestDotwebmanifestRouteImport } from './routes/api/public/manifest[.]webmanifest'
@@ -51,6 +53,11 @@ const FavoritesRoute = FavoritesRouteImport.update({
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoQuotesRoute = PhotoQuotesRouteImport.update({
+  id: '/photo-quotes',
+  path: '/photo-quotes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PosterRoute = PosterRouteImport.update({
@@ -106,6 +113,12 @@ const AuthenticatedAdminGalleryRoute =
     path: '/gallery',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPhotoQuotesRoute =
+  AuthenticatedAdminPhotoQuotesRouteImport.update({
+    id: '/photo-quotes',
+    path: '/photo-quotes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminQuotesRoute =
   AuthenticatedAdminQuotesRouteImport.update({
     id: '/quotes',
@@ -135,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
+  '/photo-quotes': typeof PhotoQuotesRoute
   '/poster': typeof PosterRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -144,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -155,6 +170,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
+  '/photo-quotes': typeof PhotoQuotesRoute
   '/poster': typeof PosterRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -163,6 +179,7 @@ export interface FileRoutesByTo {
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -176,6 +193,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
+  '/photo-quotes': typeof PhotoQuotesRoute
   '/poster': typeof PosterRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -185,6 +203,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/_authenticated/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/_authenticated/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/_authenticated/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/api/public/manifest.webmanifest': typeof ApiPublicManifestDotwebmanifestRoute
@@ -198,6 +217,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/favorites'
     | '/gallery'
+    | '/photo-quotes'
     | '/poster'
     | '/quotes'
     | '/reset-password'
@@ -207,6 +227,7 @@ export interface FileRouteTypes {
     | '/admin/daily'
     | '/admin/details'
     | '/admin/gallery'
+    | '/admin/photo-quotes'
     | '/admin/quotes'
     | '/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -218,6 +239,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/favorites'
     | '/gallery'
+    | '/photo-quotes'
     | '/poster'
     | '/quotes'
     | '/reset-password'
@@ -226,6 +248,7 @@ export interface FileRouteTypes {
     | '/admin/daily'
     | '/admin/details'
     | '/admin/gallery'
+    | '/admin/photo-quotes'
     | '/admin/quotes'
     | '/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -238,6 +261,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/favorites'
     | '/gallery'
+    | '/photo-quotes'
     | '/poster'
     | '/quotes'
     | '/reset-password'
@@ -247,6 +271,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/daily'
     | '/_authenticated/admin/details'
     | '/_authenticated/admin/gallery'
+    | '/_authenticated/admin/photo-quotes'
     | '/_authenticated/admin/quotes'
     | '/_authenticated/admin/videos'
     | '/api/public/manifest.webmanifest'
@@ -260,6 +285,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   FavoritesRoute: typeof FavoritesRoute
   GalleryRoute: typeof GalleryRoute
+  PhotoQuotesRoute: typeof PhotoQuotesRoute
   PosterRoute: typeof PosterRoute
   QuotesRoute: typeof QuotesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -303,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-quotes': {
+      id: '/photo-quotes'
+      path: '/photo-quotes'
+      fullPath: '/photo-quotes'
+      preLoaderRoute: typeof PhotoQuotesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/poster': {
@@ -375,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminGalleryRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/photo-quotes': {
+      id: '/_authenticated/admin/photo-quotes'
+      path: '/photo-quotes'
+      fullPath: '/admin/photo-quotes'
+      preLoaderRoute: typeof AuthenticatedAdminPhotoQuotesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/quotes': {
       id: '/_authenticated/admin/quotes'
       path: '/quotes'
@@ -411,6 +451,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminDailyRoute: typeof AuthenticatedAdminDailyRoute
   AuthenticatedAdminDetailsRoute: typeof AuthenticatedAdminDetailsRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
+  AuthenticatedAdminPhotoQuotesRoute: typeof AuthenticatedAdminPhotoQuotesRoute
   AuthenticatedAdminQuotesRoute: typeof AuthenticatedAdminQuotesRoute
   AuthenticatedAdminVideosRoute: typeof AuthenticatedAdminVideosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -421,6 +462,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminDailyRoute: AuthenticatedAdminDailyRoute,
   AuthenticatedAdminDetailsRoute: AuthenticatedAdminDetailsRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
+  AuthenticatedAdminPhotoQuotesRoute: AuthenticatedAdminPhotoQuotesRoute,
   AuthenticatedAdminQuotesRoute: AuthenticatedAdminQuotesRoute,
   AuthenticatedAdminVideosRoute: AuthenticatedAdminVideosRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
@@ -446,6 +488,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   FavoritesRoute: FavoritesRoute,
   GalleryRoute: GalleryRoute,
+  PhotoQuotesRoute: PhotoQuotesRoute,
   PosterRoute: PosterRoute,
   QuotesRoute: QuotesRoute,
   ResetPasswordRoute: ResetPasswordRoute,

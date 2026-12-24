@@ -134,6 +134,45 @@ export type Database = {
           },
         ]
       }
+      photo_quotes: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          id: string
+          quote_date: string
+          storage_path: string | null
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          quote_date?: string
+          storage_path?: string | null
+          title?: string
+          url: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          quote_date?: string
+          storage_path?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_quotes_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       photos: {
         Row: {
           album_id: string | null

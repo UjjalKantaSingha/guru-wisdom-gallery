@@ -22,6 +22,13 @@
       "when": 1798004817174,
       "tag": "0002_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798096454560,
+      "tag": "0003_photo_quotes",
+      "breakpoints": true
     }
   ]
 }

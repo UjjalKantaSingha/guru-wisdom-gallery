@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Home, Images, LayoutDashboard, LogOut, Moon, Quote, Sun, User } from "lucide-react";
+import { BookImage, Heart, Home, Images, LayoutDashboard, LogOut, Moon, Quote, Sun, User } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { usePrefs } from "@/lib/prefs";
 const NAV = [
   { to: "/", key: "home", icon: Home },
   { to: "/quotes", key: "quotes", icon: Quote },
+  { to: "/photo-quotes", key: "photoQuotes", icon: BookImage },
   { to: "/gallery", key: "gallery", icon: Images },
   { to: "/favorites", key: "favorites", icon: Heart },
 ] as const;
@@ -134,13 +135,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4">
+        <div className="mx-auto grid max-w-md grid-cols-5">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="group flex flex-col items-center gap-0.5 py-2 text-[0.7rem] font-medium text-muted-foreground"
+              className="group flex min-w-0 flex-col items-center gap-0.5 py-2 text-center text-[0.65rem] font-medium leading-tight text-muted-foreground"
               activeProps={{ className: "text-primary" }}
             >
               <span className="flex h-7 w-12 items-center justify-center rounded-full transition-colors group-[.text-primary]:bg-accent">

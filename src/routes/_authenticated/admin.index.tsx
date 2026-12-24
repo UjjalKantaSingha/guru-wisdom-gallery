@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminOverview,
 });
 
-async function count(table: "quotes" | "photos" | "videos" | "categories" | "poster_templates"): Promise<number> {
+async function count(table: "quotes" | "photo_quotes" | "photos" | "videos" | "categories" | "poster_templates"): Promise<number> {
   const { count: n, error } = await supabase.from(table).select("id", { count: "exact", head: true });
   if (error) throw new Error(error.message);
   return n ?? 0;
@@ -24,8 +24,9 @@ function AdminOverview() {
     queryKey: ["admin", "stats"],
     queryFn: async () => {
       const today = istDate();
-      const [quotes, photos, videos, categories, posters, scheduled, samples] = await Promise.all([
+      const [quotes, photoQuotes, photos, videos, categories, posters, scheduled, samples] = await Promise.all([
         count("quotes"),
+        count("photo_quotes"),
         count("photos"),
         count("videos"),
         count("categories"),
@@ -33,7 +34,7 @@ function AdminOverview() {
         supabase.from("daily_quotes").select("quote_date", { count: "exact", head: true }).gte("quote_date", today),
         supabase.from("quotes").select("id", { count: "exact", head: true }).eq("source", "Sample"),
       ]);
-      return { quotes, photos, videos, categories, posters, scheduled: scheduled.count ?? 0, samples: samples.count ?? 0 };
+      return { quotes, photoQuotes, photos, videos, categories, posters, scheduled: scheduled.count ?? 0, samples: samples.count ?? 0 };
     },
   });
   const s = stats.data;
@@ -41,6 +42,7 @@ function AdminOverview() {
 
   const cards = [
     { label: "Quotes", value: s?.quotes, to: "/admin/quotes" },
+    { label: "Photo quotes", value: s?.photoQuotes, to: "/admin/photo-quotes" },
     { label: "Photographs", value: s?.photos, to: "/admin/gallery" },
     { label: "Categories", value: s?.categories, to: "/admin/categories" },
     { label: "Scheduled daily quotes", value: s?.scheduled, to: "/admin/daily" },
