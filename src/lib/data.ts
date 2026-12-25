@@ -155,6 +155,8 @@ export const photosQuery = queryOptions({
     ),
 });
 
+// Visitors only get what has been published. The database enforces the same rule, so a
+// scheduled item appears by itself once its time arrives, with nobody signed in.
 export const photoQuotesQuery = queryOptions({
   queryKey: ["photo-quotes"],
   queryFn: async () =>
@@ -162,11 +164,53 @@ export const photoQuotesQuery = queryOptions({
       await supabase
         .from("photo_quotes")
         .select("*")
+        .lte("publish_at", new Date().toISOString())
         .order("quote_date", { ascending: false })
         .order("created_at", { ascending: false })
         .order("id")
         .limit(1000),
     ),
+});
+
+/** The published photo quote dated today, shown with the daily quote. */
+export function dailyPhotoQuoteQuery(date: string) {
+  return queryOptions({
+    queryKey: ["photo-quotes", "daily", date],
+    queryFn: async (): Promise<PhotoQuote | null> => {
+      const rows = ok(
+        await supabase
+          .from("photo_quotes")
+          .select("*")
+          .eq("quote_date", date)
+          .lte("publish_at", new Date().toISOString())
+          .order("publish_at", { ascending: false })
+          .order("id")
+          .limit(1),
+      );
+      return rows[0] ?? null;
+    },
+    staleTime: 60_000,
+  });
+}
+
+/** Every photo quote, drafts and scheduled ones included (administrators only). */
+export const adminPhotoQuotesQuery = queryOptions({
+  queryKey: ["photo-quotes", "admin"],
+  queryFn: async () => {
+    const rows: PhotoQuote[] = [];
+    for (;;) {
+      const page = ok(
+        await supabase
+          .from("photo_quotes")
+          .select("*")
+          .order("quote_date", { ascending: false })
+          .order("id")
+          .range(rows.length, rows.length + 999),
+      );
+      rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  },
 });
 
 export const videosQuery = queryOptions({
@@ -176,11 +220,32 @@ export const videosQuery = queryOptions({
       await supabase
         .from("videos")
         .select("*")
+        .lte("publish_at", new Date().toISOString())
         .order("sort_order")
-        .order("created_at", { ascending: false })
+        .order("publish_at", { ascending: false })
         .order("id")
         .limit(1000),
     ),
+});
+
+/** Every video, drafts and scheduled ones included (administrators only). */
+export const adminVideosQuery = queryOptions({
+  queryKey: ["videos", "admin"],
+  queryFn: async () => {
+    const rows: Video[] = [];
+    for (;;) {
+      const page = ok(
+        await supabase
+          .from("videos")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(rows.length, rows.length + 999),
+      );
+      rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  },
 });
 
 export const posterTemplatesQuery = queryOptions({

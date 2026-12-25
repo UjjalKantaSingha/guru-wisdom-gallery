@@ -29,6 +29,13 @@
       "when": 1798096454560,
       "tag": "0003_photo_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798161223028,
+      "tag": "0004_publish_scheduling_photo_quotes_videos",
+      "breakpoints": true
     }
   ]
 }

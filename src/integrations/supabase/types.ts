@@ -139,6 +139,7 @@ export type Database = {
           category_id: string | null
           created_at: string
           id: string
+          publish_at: string | null
           quote_date: string
           storage_path: string | null
           title: string
@@ -149,6 +150,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           id?: string
+          publish_at?: string | null
           quote_date?: string
           storage_path?: string | null
           title?: string
@@ -158,6 +160,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           id?: string
+          publish_at?: string | null
           quote_date?: string
           storage_path?: string | null
           title?: string
@@ -320,9 +323,13 @@ export type Database = {
           description_en: string
           description_hi: string
           id: string
+          publish_at: string | null
           sort_order: number
+          storage_path: string | null
+          thumbnail_url: string
           title_en: string
           title_hi: string
+          video_url: string
           youtube_url: string
         }
         ComputedFields: never
@@ -332,10 +339,14 @@ export type Database = {
           description_en?: string
           description_hi?: string
           id?: string
+          publish_at?: string | null
           sort_order?: number
+          storage_path?: string | null
+          thumbnail_url?: string
           title_en: string
           title_hi?: string
-          youtube_url: string
+          video_url?: string
+          youtube_url?: string
         }
         Update: {
           category?: string
@@ -343,9 +354,13 @@ export type Database = {
           description_en?: string
           description_hi?: string
           id?: string
+          publish_at?: string | null
           sort_order?: number
+          storage_path?: string | null
+          thumbnail_url?: string
           title_en?: string
           title_hi?: string
+          video_url?: string
           youtube_url?: string
         }
         Relationships: []
