@@ -41,8 +41,8 @@ export async function squarePng(file: Blob, size: number): Promise<Blob> {
   );
 }
 
-const STORAGE_URL = `${String(import.meta.env.VITE_SUPABASE_URL).replace(/\/+$/, "")}/storage/v1`;
-const API_KEY = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+const STORAGE_URL = `${String(import.meta.env["VITE_SUPABASE_URL"]).replace(/\/+$/, "")}/storage/v1`;
+const API_KEY = String(import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]);
 const VIDEO_BUCKET = "videos";
 const VIDEO_PREFIX = "/api/public/video/";
 

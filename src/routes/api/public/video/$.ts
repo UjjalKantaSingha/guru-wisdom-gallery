@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/video/$")({
         if (error || !data) return new Response("Not found", { status: 404 });
         // The link is built for the server's own address; visitors need the public one.
         const signed = new URL(data.signedUrl);
-        const base = String(import.meta.env.VITE_SUPABASE_URL).replace(/\/+$/, "");
+        const base = String(import.meta.env["VITE_SUPABASE_URL"]).replace(/\/+$/, "");
         return new Response(null, {
           status: 302,
           headers: { location: `${base}${signed.pathname}${signed.search}`, "cache-control": "private, max-age=3600" },
