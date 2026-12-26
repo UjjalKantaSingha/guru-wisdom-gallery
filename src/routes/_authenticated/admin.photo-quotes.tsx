@@ -1,19 +1,32 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ImagePlus, Loader2, Pencil } from "lucide-react";
+import { ImagePlus, Loader2, Pencil, RotateCcw, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ConfirmDelete, PageTitle, TextField, useAdminAction } from "@/components/admin/fields";
+import { ConfirmDelete, PageTitle, StatusBadge, TextField, useAdminAction } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { istDate } from "@/lib/daily";
-import { categoriesQuery, ok, photoQuotesQuery, type PhotoQuote } from "@/lib/data";
+import { adminPhotoQuotesQuery, categoriesQuery, ok, scheduledTextDatesQuery, type PhotoQuote } from "@/lib/data";
 import { formatQuoteDate, PHOTO_QUOTE_ACCEPT, photoQuoteFileProblem } from "@/lib/photo-quotes";
-import { removeImage, uploadImage } from "@/lib/upload";
+import {
+  choiceFrom,
+  dateProblem,
+  DEFAULT_PUBLISH_TIME,
+  formatIst,
+  freeDates,
+  istToIso,
+  publishStatus,
+  resolvePublishAt,
+  type PublishMode,
+} from "@/lib/schedule";
+import { removeImage, uploadImage, uploadWithProgress, type Uploaded } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/admin/photo-quotes")({
   component: AdminPhotoQuotes,
@@ -22,24 +35,49 @@ export const Route = createFileRoute("/_authenticated/admin/photo-quotes")({
 const NONE = "none";
 
 interface Draft {
-  /** Missing while adding a new photo quote. */
-  id?: string;
+  id: string;
   title: string;
   quote_date: string;
   category_id: string;
-  /** Picture already saved (when editing). */
   currentUrl: string;
+  publishAt: string | null;
+  mode: PublishMode;
+  time: string;
   /** Newly chosen picture, not uploaded until Save. */
   file: File | null;
 }
 
+/** A chosen picture waiting to be uploaded, with its own date and time. */
+interface QueueItem {
+  key: string;
+  file: File;
+  preview: string;
+  title: string;
+  date: string;
+  time: string;
+  state: "waiting" | "uploading" | "failed";
+  progress: number;
+  error: string;
+}
+
+function friendly(e: unknown): string {
+  const message = e instanceof Error ? e.message : "The upload failed. Please try again.";
+  return message.includes("duplicate key") ? "Another photo quote already uses this date." : message;
+}
+
 function AdminPhotoQuotes() {
-  const items = useQuery(photoQuotesQuery).data ?? [];
+  const queryClient = useQueryClient();
+  const items = useQuery(adminPhotoQuotesQuery).data ?? [];
   const categories = useQuery(categoriesQuery).data ?? [];
+  const textDates = new Set(useQuery(scheduledTextDatesQuery).data ?? []);
   const input = useRef<HTMLInputElement | null>(null);
   const categoryId = useId();
+  const modeId = useId();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [preview, setPreview] = useState("");
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [asDrafts, setAsDrafts] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const { run, busy } = useAdminAction([["photo-quotes"], ["admin"]]);
 
   const file = draft?.file ?? null;
@@ -53,53 +91,133 @@ function AdminPhotoQuotes() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  const photoDates = (exceptId?: string) => new Set(items.filter((p) => p.id !== exceptId).map((p) => p.quote_date));
+
   function choose(files: FileList | null) {
-    const chosen = files?.[0];
+    const chosen = Array.from(files ?? []);
     if (input.current) input.current.value = "";
-    if (!chosen) return;
-    const problem = photoQuoteFileProblem(chosen);
-    if (problem) {
-      toast.error(problem);
+    if (chosen.length === 0) return;
+    const good: File[] = [];
+    for (const f of chosen) {
+      const problem = photoQuoteFileProblem(f);
+      if (problem) toast.error(`${f.name}: ${problem}`);
+      else good.push(f);
+    }
+    if (draft) {
+      const first = good[0];
+      if (first) setDraft({ ...draft, file: first });
       return;
     }
-    setDraft((d) =>
-      d ? { ...d, file: chosen } : { title: "", quote_date: istDate(), category_id: NONE, currentUrl: "", file: chosen },
-    );
+    // Each picture gets the next day that has no daily quote yet.
+    const taken = new Set([...photoDates(), ...textDates, ...queue.map((q) => q.date)]);
+    const dates = freeDates(istDate(), good.length, taken);
+    setQueue((q) => [
+      ...q,
+      ...good.map((f, i): QueueItem => ({
+        key: crypto.randomUUID(),
+        file: f,
+        preview: URL.createObjectURL(f),
+        title: "",
+        date: dates[i] ?? "",
+        time: DEFAULT_PUBLISH_TIME,
+        state: "waiting",
+        progress: 0,
+        error: "",
+      })),
+    ]);
+  }
+
+  function patch(key: string, changes: Partial<QueueItem>) {
+    setQueue((q) => q.map((x) => (x.key === key ? { ...x, ...changes } : x)));
+  }
+
+  function discard(item: QueueItem) {
+    URL.revokeObjectURL(item.preview);
+    setQueue((q) => q.filter((x) => x.key !== item.key));
+  }
+
+  function queueProblem(item: QueueItem): string | null {
+    const others = new Set(queue.filter((q) => q.key !== item.key).map((q) => q.date));
+    return dateProblem(item.date, photoDates(), textDates) ?? (others.has(item.date) ? "Two pictures here have the same date." : null);
+  }
+
+  // Pictures go up one after another, so a large selection never overloads a phone connection.
+  async function uploadItems(list: QueueItem[]) {
+    if (list.some((item) => queueProblem(item))) {
+      toast.error("Please fix the dates marked in red first.");
+      return;
+    }
+    setUploading(true);
+    let saved = 0;
+    let failed = 0;
+    for (const item of list) {
+      patch(item.key, { state: "uploading", progress: 0, error: "" });
+      let uploaded: Uploaded | null = null;
+      try {
+        const publish_at = asDrafts ? null : istToIso(item.date, item.time);
+        if (!asDrafts && !publish_at) throw new Error("Please choose a date and time.");
+        uploaded = await uploadWithProgress(item.file, "photo-quotes", (f) => patch(item.key, { progress: f }));
+        ok(
+          await supabase
+            .from("photo_quotes")
+            .insert({ title: item.title.trim(), quote_date: item.date, publish_at, url: uploaded.url, storage_path: uploaded.path })
+            .select("id"),
+        );
+        discard(item);
+        saved += 1;
+      } catch (e) {
+        if (uploaded) await removeImage(uploaded.url);
+        patch(item.key, { state: "failed", error: friendly(e) });
+        failed += 1;
+      }
+    }
+    await Promise.all([["photo-quotes"], ["admin"]].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    setUploading(false);
+    if (saved > 0) toast.success(`${saved} photo quote${saved === 1 ? "" : "s"} saved`);
+    if (failed > 0) toast.error(`${failed} could not be uploaded. Tap Retry to try again.`);
   }
 
   function edit(p: PhotoQuote) {
-    setDraft({ id: p.id, title: p.title, quote_date: p.quote_date, category_id: p.category_id ?? NONE, currentUrl: p.url, file: null });
+    const choice = choiceFrom(p.publish_at, p.quote_date);
+    setDraft({
+      id: p.id,
+      title: p.title,
+      quote_date: p.quote_date,
+      category_id: p.category_id ?? NONE,
+      currentUrl: p.url,
+      publishAt: p.publish_at,
+      mode: choice.mode,
+      time: choice.time,
+      file: null,
+    });
   }
 
   async function save() {
     if (!draft) return;
-    if (!draft.quote_date) {
-      toast.error("Please choose a date.");
+    const problem = dateProblem(draft.quote_date, photoDates(draft.id), textDates);
+    if (problem) {
+      toast.error(problem);
       return;
     }
-    const details = {
-      title: draft.title.trim(),
-      quote_date: draft.quote_date,
-      category_id: draft.category_id === NONE ? null : draft.category_id,
-    };
     const done = await run(async () => {
+      const details = {
+        title: draft.title.trim(),
+        quote_date: draft.quote_date,
+        category_id: draft.category_id === NONE ? null : draft.category_id,
+        publish_at: resolvePublishAt({ mode: draft.mode, date: draft.quote_date, time: draft.time }, draft.publishAt),
+      };
       const uploaded = draft.file ? await uploadImage(draft.file, "photo-quotes") : null;
       try {
-        if (draft.id) {
-          const changes = uploaded ? { ...details, url: uploaded.url, storage_path: uploaded.path } : details;
-          const rows = ok(await supabase.from("photo_quotes").update(changes).eq("id", draft.id).select("id"));
-          if (rows.length === 0) throw new Error("This photo quote could not be saved.");
-        } else {
-          if (!uploaded) throw new Error("Please choose an image first.");
-          ok(await supabase.from("photo_quotes").insert({ ...details, url: uploaded.url, storage_path: uploaded.path }).select("id"));
-        }
+        const changes = uploaded ? { ...details, url: uploaded.url, storage_path: uploaded.path } : details;
+        const rows = ok(await supabase.from("photo_quotes").update(changes).eq("id", draft.id).select("id"));
+        if (rows.length === 0) throw new Error("This photo quote could not be saved.");
       } catch (e) {
         if (uploaded) await removeImage(uploaded.url);
-        throw e;
+        throw new Error(friendly(e));
       }
       // The old picture is only removed once the new one is safely saved.
       if (uploaded && draft.currentUrl) await removeImage(draft.currentUrl);
-    }, draft.id ? "Photo quote updated" : "Photo quote added");
+    }, "Photo quote updated");
     if (done) setDraft(null);
   }
 
@@ -113,55 +231,117 @@ function AdminPhotoQuotes() {
 
   const categoryName = (id: string | null) => categories.find((c) => c.id === id)?.name_en ?? "";
   const shownImage = preview || draft?.currentUrl || "";
+  const failedItems = queue.filter((q) => q.state === "failed");
 
   return (
     <div>
       <PageTitle
         title="Photo Quotes"
-        description="Upload quote pictures (JPG, JPEG, PNG or WEBP) and give each a title, date and category. These are kept separate from your text quotes."
+        description="Upload quote pictures (JPG, JPEG, PNG or WEBP) and give each its own date and time. Each one appears by itself as the Daily Quote on its date. All times are India time (IST)."
         action={
-          <Button className="rounded-full" disabled={busy} onClick={() => input.current?.click()}>
-            <ImagePlus /> Add photo quote
+          <Button className="rounded-full" disabled={busy || uploading} onClick={() => input.current?.click()}>
+            <ImagePlus /> Add photo quotes
           </Button>
         }
       />
       <input
         ref={input}
         type="file"
+        multiple={draft === null}
         accept={PHOTO_QUOTE_ACCEPT}
         className="hidden"
-        aria-label="Choose image"
+        aria-label="Choose images"
         onChange={(e) => choose(e.target.files)}
       />
 
+      {queue.length > 0 ? (
+        <section className="card-sacred mb-6 p-4" aria-label="Pictures to upload">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <h2 className="truncate font-display text-xl font-semibold">{queue.length} to upload</h2>
+            <label className="flex shrink-0 items-center gap-2 text-sm">
+              <input type="checkbox" className="size-4 accent-primary" checked={asDrafts} disabled={uploading} onChange={(e) => setAsDrafts(e.target.checked)} />
+              Save as drafts
+            </label>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {asDrafts
+              ? "Drafts stay hidden until you publish or schedule them."
+              : "Each picture is published at its date and time. A time that has already passed publishes straight away."}
+          </p>
+          <ul className="mt-3 flex flex-col gap-3">
+            {queue.map((item, i) => {
+              const problem = queueProblem(item);
+              return (
+                <li key={item.key} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-lg border border-border p-2.5">
+                  <img src={item.preview} alt="" className="size-20 shrink-0 rounded-md bg-muted object-contain" />
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <Input aria-label={`Title ${i + 1}`} placeholder="Title (optional)" value={item.title} disabled={uploading} onChange={(e) => patch(item.key, { title: e.target.value })} />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input aria-label={`Date ${i + 1}`} type="date" value={item.date} disabled={uploading} aria-invalid={problem !== null} onChange={(e) => patch(item.key, { date: e.target.value })} />
+                      {asDrafts ? null : (
+                        <Input aria-label={`Time ${i + 1}`} type="time" value={item.time} disabled={uploading} onChange={(e) => patch(item.key, { time: e.target.value })} />
+                      )}
+                    </div>
+                    {problem ? <p className="text-xs text-destructive">{problem}</p> : null}
+                    {item.state === "uploading" ? <Progress value={Math.round(item.progress * 100)} aria-label="Upload progress" /> : null}
+                    {item.state === "failed" ? <p className="text-xs text-destructive">{item.error}</p> : null}
+                    <div className="flex justify-end gap-1">
+                      {item.state === "failed" ? (
+                        <Button variant="outline" size="sm" disabled={uploading} onClick={() => void uploadItems([item])}>
+                          <RotateCcw /> Retry
+                        </Button>
+                      ) : null}
+                      <Button variant="ghost" size="sm" disabled={uploading} onClick={() => discard(item)}>
+                        <X /> Remove
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <Button className="mt-3 w-full rounded-full" disabled={uploading} onClick={() => void uploadItems(queue)}>
+            {uploading ? <Loader2 className="animate-spin" /> : <Upload />}
+            {uploading ? "Uploading…" : failedItems.length === queue.length ? "Retry all" : asDrafts ? "Upload as drafts" : "Upload and schedule"}
+          </Button>
+        </section>
+      ) : null}
+
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((p) => (
-          <li key={p.id} className="card-sacred overflow-hidden">
-            <img src={p.url} alt={p.title} loading="lazy" className="aspect-square w-full bg-muted object-contain" />
-            <div className="p-2.5">
-              <p className="truncate text-sm font-medium">{p.title || "Untitled"}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {[formatQuoteDate(p.quote_date, "en"), categoryName(p.category_id)].filter(Boolean).join(" · ")}
-              </p>
-              <div className="mt-1 flex justify-end">
-                <Button variant="ghost" size="icon" aria-label={`Edit ${p.title || "photo quote"}`} onClick={() => edit(p)}>
-                  <Pencil />
-                </Button>
-                <ConfirmDelete title="Delete this photo quote?" description="The picture and its details will be removed permanently." onConfirm={() => void remove(p)} />
+        {items.map((p) => {
+          const status = publishStatus(p.publish_at);
+          return (
+            <li key={p.id} className="card-sacred overflow-hidden">
+              <img src={p.url} alt={p.title} loading="lazy" className="aspect-square w-full bg-muted object-contain" />
+              <div className="p-2.5">
+                <StatusBadge status={status} />
+                <p className="mt-1.5 truncate text-sm font-medium">{p.title || "Untitled"}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {[formatQuoteDate(p.quote_date, "en"), categoryName(p.category_id)].filter(Boolean).join(" · ")}
+                </p>
+                {status === "scheduled" && p.publish_at ? (
+                  <p className="truncate text-xs text-muted-foreground">Publishes {formatIst(p.publish_at)}</p>
+                ) : null}
+                <div className="mt-1 flex justify-end">
+                  <Button variant="ghost" size="icon" aria-label={`Edit ${p.title || "photo quote"}`} onClick={() => edit(p)}>
+                    <Pencil />
+                  </Button>
+                  <ConfirmDelete title="Delete this photo quote?" description="The picture and its details will be removed permanently." onConfirm={() => void remove(p)} />
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
-      {items.length === 0 ? (
-        <p className="card-sacred p-8 text-center text-muted-foreground">No photo quotes yet. Tap “Add photo quote” to upload your first one.</p>
+      {items.length === 0 && queue.length === 0 ? (
+        <p className="card-sacred p-8 text-center text-muted-foreground">No photo quotes yet. Tap “Add photo quotes” to upload one or many.</p>
       ) : null}
 
       <Dialog open={draft !== null} onOpenChange={(o) => (o || busy ? undefined : setDraft(null))}>
         <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl">{draft?.id ? "Edit photo quote" : "Add photo quote"}</DialogTitle>
-            <DialogDescription>The title, date and category are shown with the picture.</DialogDescription>
+            <DialogTitle className="font-display text-2xl">Edit photo quote</DialogTitle>
+            <DialogDescription>Change the details, the picture or when it is published. Times are India time (IST).</DialogDescription>
           </DialogHeader>
           {draft ? (
             <div className="flex flex-col gap-4">
@@ -177,7 +357,23 @@ function AdminPhotoQuotes() {
                 </div>
               </div>
               <TextField label="Title" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} />
-              <TextField label="Date" type="date" value={draft.quote_date} onChange={(v) => setDraft({ ...draft, quote_date: v })} />
+              <TextField label="Daily Quote date" type="date" value={draft.quote_date} onChange={(v) => setDraft({ ...draft, quote_date: v })} />
+              <div>
+                <Label htmlFor={modeId} className="mb-1.5 block">Publishing</Label>
+                <Select value={draft.mode} onValueChange={(v) => setDraft({ ...draft, mode: v as PublishMode })}>
+                  <SelectTrigger id={modeId} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft (hidden)</SelectItem>
+                    <SelectItem value="now">{publishStatus(draft.publishAt) === "published" ? "Published" : "Publish now"}</SelectItem>
+                    <SelectItem value="schedule">Schedule for the date above</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {draft.mode === "schedule" ? (
+                <TextField label="Time (India time)" type="time" value={draft.time} onChange={(v) => setDraft({ ...draft, time: v })} />
+              ) : null}
               <div>
                 <Label htmlFor={categoryId} className="mb-1.5 block">Category</Label>
                 <Select value={draft.category_id} onValueChange={(v) => setDraft({ ...draft, category_id: v })}>
@@ -197,7 +393,7 @@ function AdminPhotoQuotes() {
           <DialogFooter>
             <Button variant="outline" disabled={busy} onClick={() => setDraft(null)}>Cancel</Button>
             <Button disabled={busy} onClick={() => void save()}>
-              {busy ? <Loader2 className="animate-spin" /> : null} {draft?.id ? "Save changes" : "Save photo quote"}
+              {busy ? <Loader2 className="animate-spin" /> : null} Save changes
             </Button>
           </DialogFooter>
         </DialogContent>

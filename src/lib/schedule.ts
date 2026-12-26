@@ -73,3 +73,11 @@ export function resolvePublishAt(choice: PublishChoice, current: string | null, 
   if (!iso) throw new Error("Please choose a publishing date and time.");
   return iso;
 }
+
+/** Why a date cannot take a photo quote, or null when it is free: one Daily Quote per date. */
+export function dateProblem(date: string, photoDates: ReadonlySet<string>, textDates: ReadonlySet<string>): string | null {
+  if (!date || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) return "Please choose a date.";
+  if (photoDates.has(date)) return "Another photo quote already uses this date.";
+  if (textDates.has(date)) return "A text quote is already scheduled for this date.";
+  return null;
+}

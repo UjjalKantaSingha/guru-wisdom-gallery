@@ -11,7 +11,7 @@ const NAV = [
   { to: "/admin/quotes", label: "Quotes" },
   { to: "/admin/photo-quotes", label: "Photo Quotes" },
   { to: "/admin/categories", label: "Categories" },
-  { to: "/admin/daily", label: "Daily quote" },
+  { to: "/admin/daily", label: "Schedule" },
   { to: "/admin/gallery", label: "Gallery" },
   { to: "/admin/details", label: "App details" },
 ] as const;

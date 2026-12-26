@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { choiceFrom, freeDates, isoToIst, istToIso, publishStatus, resolvePublishAt } from "@/lib/schedule";
+import { dailyKind } from "@/lib/daily";
+import { choiceFrom, dateProblem, freeDates, isoToIst, istToIso, publishStatus, resolvePublishAt } from "@/lib/schedule";
 import { titleFromFile, videoFileProblem } from "@/lib/videos";
 
 describe("publishing schedule", () => {
@@ -30,6 +31,21 @@ describe("publishing schedule", () => {
     expect(resolvePublishAt({ mode: "draft", date: "2027-01-09", time: "06:00" }, published, now)).toBeNull();
     expect(resolvePublishAt({ mode: "schedule", date: "2027-01-09", time: "18:30" }, published, now)).toBe("2027-01-09T13:00:00.000Z");
     expect(resolvePublishAt({ mode: "now", date: "", time: "" }, null, now)).toBe(now.toISOString());
+  });
+
+  it("allows only one Daily Quote per date", () => {
+    const photos = new Set(["2027-01-01"]);
+    const texts = new Set(["2027-01-02"]);
+    expect(dateProblem("2027-01-01", photos, texts)).toMatch(/photo quote already/);
+    expect(dateProblem("2027-01-02", photos, texts)).toMatch(/text quote is already/);
+    expect(dateProblem("2027-01-03", photos, texts)).toBeNull();
+    expect(dateProblem("", photos, texts)).toMatch(/choose a date/);
+  });
+
+  it("shows the day's photo quote instead of the rotating text quote, never both", () => {
+    expect(dailyKind(false, true)).toBe("photo");
+    expect(dailyKind(false, false)).toBe("text");
+    expect(dailyKind(true, true)).toBe("text");
   });
 });
 

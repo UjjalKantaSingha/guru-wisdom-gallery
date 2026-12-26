@@ -11,9 +11,10 @@ import { ReminderButton } from "@/components/ReminderButton";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/use-settings";
-import { istDate } from "@/lib/daily";
+import { dailyKind, istDate } from "@/lib/daily";
 import {
   categoriesQuery,
+  dailyPhotoQuoteQuery,
   dailyQuoteQuery,
   featuredQuotesQuery,
   latestQuotesQuery,
@@ -21,6 +22,7 @@ import {
   settingsQuery,
 } from "@/lib/data";
 import { pageHead } from "@/lib/head";
+import { formatQuoteDate } from "@/lib/photo-quotes";
 import { usePrefs } from "@/lib/prefs";
 import type { SectionKey } from "@/lib/settings";
 
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       queryClient.ensureQueryData(categoriesQuery),
       queryClient.ensureQueryData(dailyQuoteQuery(date)),
+      queryClient.ensureQueryData(dailyPhotoQuoteQuery(date)),
       queryClient.ensureQueryData(featuredQuotesQuery),
       queryClient.ensureQueryData(latestQuotesQuery(settings.home.latestCount)),
       queryClient.ensureQueryData(photosQuery),
@@ -59,23 +62,54 @@ function HomePage() {
   const { lang, setLang, t, pick } = usePrefs();
   const categories = useSuspenseQuery(categoriesQuery).data;
   const daily = useSuspenseQuery(dailyQuoteQuery(date)).data;
+  const photoOfDay = useSuspenseQuery(dailyPhotoQuoteQuery(date)).data;
   const featured = useSuspenseQuery(featuredQuotesQuery).data;
   const latest = useSuspenseQuery(latestQuotesQuery(home.latestCount)).data;
   const photos = useSuspenseQuery(photosQuery).data;
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [dailyOpen, setDailyOpen] = useState<number | null>(null);
 
   const title = (key: SectionKey) => pick(home.titles[key].en, home.titles[key].hi);
   const previewPhotos = photos.slice(0, 8);
   const showBanner = home.showBanner && identity.bannerUrl !== "";
   const guru = pick(identity.guruName, identity.guruNameHi);
-  const dailyText = daily.quote ? pick(daily.quote.text_en, daily.quote.text_hi) : "";
+  // One Daily Quote per day: the photo quote for today takes the place of the rotating text quote.
+  const dailyPhoto = dailyKind(daily.scheduled, photoOfDay !== null) === "photo" ? photoOfDay : null;
+  const dailyText = dailyPhoto ? dailyPhoto.title : daily.quote ? pick(daily.quote.text_en, daily.quote.text_hi) : "";
 
   const sections: Record<SectionKey, ReactNode> = {
     daily: (
       <section aria-labelledby="sec-daily">
         <SectionHeader title={title("daily")} />
         <span id="sec-daily" className="sr-only">{title("daily")}</span>
-        {daily.quote ? (
+        {dailyPhoto ? (
+          <div className="mx-auto max-w-xl">
+            <button
+              type="button"
+              onClick={() => setDailyOpen(0)}
+              className="card-sacred block w-full overflow-hidden"
+              aria-label={dailyPhoto.title || title("daily")}
+            >
+              <img src={dailyPhoto.url} alt={dailyPhoto.title} className="w-full object-contain" />
+            </button>
+            {dailyPhoto.title ? <p className="mt-3 text-center font-display text-xl">{dailyPhoto.title}</p> : null}
+            <PhotoLightbox
+              photos={[
+                {
+                  url: dailyPhoto.url,
+                  caption_en: dailyPhoto.title,
+                  caption_hi: dailyPhoto.title,
+                  description_en: formatQuoteDate(dailyPhoto.quote_date, "en"),
+                  description_hi: formatQuoteDate(dailyPhoto.quote_date, "hi"),
+                },
+              ]}
+              index={dailyOpen}
+              onIndexChange={setDailyOpen}
+              whatsapp
+              alwaysDownload
+            />
+          </div>
+        ) : daily.quote ? (
           <QuoteCard quote={daily.quote} categories={categories} variant="feature" />
         ) : (
           <p className="card-sacred p-8 text-center text-muted-foreground">{t("noDaily")}</p>
