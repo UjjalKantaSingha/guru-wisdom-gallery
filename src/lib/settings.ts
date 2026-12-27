@@ -1,6 +1,6 @@
 // App-wide settings the administrator edits in the dashboard. Stored as one JSON
 // record; mergeSettings() fills anything missing from the defaults below.
-export type Lang = "en" | "hi";
+export type Lang = "en" | "hi" | "bn";
 
 export const SECTION_KEYS = [
   "daily",
@@ -38,12 +38,16 @@ export interface Identity {
   appName: string;
   subtitle: string;
   subtitleHi: string;
+  subtitleBn: string;
   guruName: string;
   guruNameHi: string;
+  guruNameBn: string;
   guruTitle: string;
   guruTitleHi: string;
+  guruTitleBn: string;
   introEn: string;
   introHi: string;
+  introBn: string;
   logoUrl: string;
   iconUrl: string;
   icon192Url: string;
@@ -81,7 +85,7 @@ export interface Home {
   showBanner: boolean;
   latestCount: number;
   sections: HomeSection[];
-  titles: Record<SectionKey, { en: string; hi: string }>;
+  titles: Record<SectionKey, { en: string; hi: string; bn: string }>;
 }
 
 export interface General {
@@ -89,6 +93,7 @@ export interface General {
   allowPhotoDownload: boolean;
   footerEn: string;
   footerHi: string;
+  footerBn: string;
 }
 
 export interface AppSettings {
@@ -155,13 +160,17 @@ export const DEFAULT_SETTINGS: AppSettings = {
     appName: "Divine Quotes",
     subtitle: "Daily wisdom and darshan",
     subtitleHi: "दैनिक ज्ञान और दर्शन",
+    subtitleBn: "দৈনিক জ্ঞান ও দর্শন",
     guruName: "Your Guru's Name",
     guruNameHi: "आपके गुरु का नाम",
+    guruNameBn: "আপনার গুরুর নাম",
     guruTitle: "Spiritual Master",
     guruTitleHi: "आध्यात्मिक गुरु",
+    guruTitleBn: "আধ্যাত্মিক গুরু",
     introEn:
       "This is placeholder text. Add a short introduction to your Guru from the Admin Dashboard.",
     introHi: "यह उदाहरण पाठ है। कृपया एडमिन डैशबोर्ड से अपने गुरु का संक्षिप्त परिचय जोड़ें।",
+    introBn: "এটি একটি নমুনা লেখা। অনুগ্রহ করে অ্যাডমিন ড্যাশবোর্ড থেকে আপনার গুরুর সংক্ষিপ্ত পরিচয় যোগ করুন।",
     logoUrl: "",
     iconUrl: "",
     icon192Url: "",
@@ -179,20 +188,21 @@ export const DEFAULT_SETTINGS: AppSettings = {
     latestCount: 6,
     sections: SECTION_KEYS.map((key) => ({ key, visible: true })),
     titles: {
-      daily: { en: "Quote of the Day", hi: "आज का सुविचार" },
-      featured: { en: "Featured Teachings", hi: "विशेष उपदेश" },
-      latest: { en: "Latest Quotes", hi: "नवीनतम उद्धरण" },
-      gallery: { en: "Photo Gallery", hi: "चित्र दर्शन" },
-      videos: { en: "Videos & Discourses", hi: "वीडियो और प्रवचन" },
-      poster: { en: "Create a Quote Poster", hi: "सुविचार पोस्टर बनाएँ" },
-      favorites: { en: "Your Favorites", hi: "आपके पसंदीदा" },
-    },
+  daily: { en: "Quote of the Day", hi: "आज का सुविचार", bn: "আজকের বাণী" },
+  featured: { en: "Featured Teachings", hi: "विशेष उपदेश", bn: "বিশেষ শিক্ষা" },
+  latest: { en: "Latest Quotes", hi: "नवीनतम उद्धरण", bn: "সাম্প্রতিক বাণী" },
+  gallery: { en: "Photo Gallery", hi: "चित्र दर्शन", bn: "ছবির গ্যালারি" },
+  videos: { en: "Videos & Discourses", hi: "वीडियो और प्रवचन", bn: "ভিডিও ও প্রবচন" },
+  poster: { en: "Create a Quote Poster", hi: "सुविचार पोस्टर बनाएँ", bn: "বাণীর পোস্টার তৈরি করুন" },
+  favorites: { en: "Your Favorites", hi: "आपके पसंदीदा", bn: "আপনার পছন্দের বাণী" },
+},
   },
   general: {
     defaultLanguage: "en",
     allowPhotoDownload: true,
     footerEn: "Made with devotion",
     footerHi: "श्रद्धा के साथ निर्मित",
+    footerBn: "ভক্তি সহকারে নির্মিত",
   },
 };
 
@@ -267,12 +277,15 @@ export function mergeSettings(raw: unknown): AppSettings {
     const t = obj(rawTitles[key]);
     titles[key] = {
       en: typeof t["en"] === "string" ? t["en"] : d.home.titles[key].en,
-      hi: typeof t["hi"] === "string" ? t["hi"] : d.home.titles[key].hi,
-    };
+  hi: typeof t["hi"] === "string" ? t["hi"] : d.home.titles[key].hi,
+  bn: typeof t["bn"] === "string" ? t["bn"] : d.home.titles[key].bn,
+};
   }
 
   const general = mergeGroup(d.general, r["general"]);
-  if (general.defaultLanguage !== "hi") general.defaultLanguage = "en";
+  if (!["en", "hi", "bn"].includes(general.defaultLanguage)) {
+  general.defaultLanguage = "en";
+}
 
   return { identity, theme, home: { ...home, sections, titles }, general };
 }

@@ -201,7 +201,7 @@ function HomePage() {
             {pick(identity.introEn, identity.introHi)}
           </p>
           <div role="group" aria-label={t("language")} className="mt-6 inline-flex rounded-full border border-border bg-card p-1 shadow-sm">
-            {(["en", "hi"] as const).map((l) => (
+            {(["en", "hi", "bn"] as const).map((l) => (
               <button
                 key={l}
                 type="button"

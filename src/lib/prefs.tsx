@@ -12,7 +12,7 @@ interface PrefsValue {
   setMode: (m: Mode) => void;
   t: (key: TKey) => string;
   /** Returns the text for the current language, falling back to the other one. */
-  pick: (en: string, hi: string) => string;
+  pick: (en: string, hi: string, bn: string) => string;
 }
 
 const PrefsContext = createContext<PrefsValue | null>(null);
@@ -35,7 +35,7 @@ export function PrefsProvider({
 
   useEffect(() => {
     const l = window.localStorage.getItem(LANG_KEY);
-    if (l === "en" || l === "hi") setLangState(l);
+    if (l === "en" || l === "hi" || l === "bn") setLangState(l);
     const m = window.localStorage.getItem(MODE_KEY);
     if (m === "light" || m === "dark") setModeState(m);
   }, []);
@@ -64,7 +64,12 @@ export function PrefsProvider({
       mode,
       setMode,
       t: (key) => DICT[lang][key],
-      pick: (enText, hiText) => (lang === "hi" ? hiText || enText : enText || hiText),
+      pick: (enText, hiText, bnText) =>
+  lang === "bn"
+    ? bnText || enText || hiText
+    : lang === "hi"
+      ? hiText || enText || bnText
+      : enText || hiText || bnText,
     }),
     [lang, mode, setLang, setMode],
   );
