@@ -279,3 +279,12 @@ export function quoteByIdQuery(id: string) {
     queryFn: async () => ok(await supabase.from("quotes").select("*").eq("id", id).maybeSingle()),
   });
 }
+
+/** Dates that already have a scheduled text quote (administrators' duplicate check). */
+export const scheduledTextDatesQuery = queryOptions({
+  queryKey: ["admin", "daily", "dates"],
+  queryFn: async () =>
+    ok(await supabase.from("daily_quotes").select("quote_date").order("quote_date", { ascending: false }).limit(1000)).map(
+      (r) => r.quote_date,
+    ),
+});

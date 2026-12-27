@@ -30,3 +30,11 @@ export function pickDailyQuoteId(
   const idx = rotationIndex(date, publishedIdsOldestFirst.length);
   return idx < 0 ? null : (publishedIdsOldestFirst[idx] ?? null);
 }
+
+/**
+ * Only one Daily Quote shows per day: a text quote the administrator scheduled for that
+ * date, otherwise that date's published photo quote, otherwise the automatic rotation.
+ */
+export function dailyKind(textScheduled: boolean, hasPhoto: boolean): "text" | "photo" {
+  return !textScheduled && hasPhoto ? "photo" : "text";
+}

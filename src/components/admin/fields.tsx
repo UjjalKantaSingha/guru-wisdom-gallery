@@ -14,10 +14,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { PublishStatus } from "@/lib/schedule";
 import { uploadImage } from "@/lib/upload";
 
 /** Runs a save/delete, refreshes the affected lists and reports the result. */
@@ -208,4 +210,14 @@ export function PageTitle({ title, description, action }: { title: string; descr
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
+}
+
+const STATUS: Record<PublishStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
+  draft: { label: "Draft", variant: "outline" },
+  scheduled: { label: "Scheduled", variant: "secondary" },
+  published: { label: "Published", variant: "default" },
+};
+
+export function StatusBadge({ status }: { status: PublishStatus }) {
+  return <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>;
 }
