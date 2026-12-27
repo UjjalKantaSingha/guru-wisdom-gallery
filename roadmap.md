@@ -1,8 +1,14 @@
 # Roadmap
-Simple version (current): home, quotes, gallery, favorites, Hindi/English, 4-tab bottom nav,
-admin: overview, quotes, categories, daily quote, gallery uploads, app details.
+Waiting on the owner's approval of the plan (three languages, per-language quotes and photo quotes,
+Videos and Posters back in the menus). Nothing is implemented until they approve; never publish.
 
-Hidden for later (code kept, not linked): poster creator (/poster), videos (/videos, admin videos).
-Not built: admin poster designs, full branding/theme editor (colors, fonts, logo/icon, homepage layout).
+- [ ] Owner: check backups, export the database, download stored pictures
+- [ ] Owner: approve the plan
+- [ ] Fix the 5 build errors (Quotes and Poster pages, `pick` needs a Bengali argument)
+- [ ] Additive language migration (after the export is confirmed)
+- [ ] Three languages across visitor app and Admin Dashboard
+- [ ] Per-language text quotes, schedule, photo quotes, rotation
+- [ ] Link Videos and Posters in app and admin menus
+- [ ] Tests, browser checks, final report
 
-- [ ] Verify simplified app + admin pages in the browser
+Not built: admin poster designs page, full branding/theme editor.

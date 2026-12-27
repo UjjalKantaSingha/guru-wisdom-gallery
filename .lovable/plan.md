@@ -33,12 +33,20 @@ If something ever went wrong, the fix would be a corrective change on the curren
 7. **Visitor app shows only the selected language:** Quotes, Photo Quotes, Daily Quote, Featured, Latest, search, Favorites and the Poster Creator's quote picker. Gallery, Videos and Poster Creator keep working as now, with Bengali labels, captions and titles added. When a language has no quote, a "nothing yet" message appears; another language is never substituted.
 8. **Daily Quote order per language:** the text quote scheduled for today in that language → otherwise today's photo quote in that language → otherwise the automatic rotation, now only among that language's published quotes.
 9. **Bengali for categories and settings:** Bengali name field for categories, albums and gallery captions; Bengali fields in App details (subtitle, Guru name, title, introduction, footer, section titles). I fill Bengali names for the 7 built-in categories. Guru identity fields in Bengali stay empty for you to enter; until then those labels show your English text. Existing English and Hindi values are not changed.
-10. **Tests and checks** (below), then a final report. No publishing.
+10. **Menus:** link Videos and Posters in the app and admin menus (section above).
+11. **Tests and checks** (below), then a final report. No publishing.
 
 ## Existing features: nothing hidden, disabled or removed
 
 - Videos, Gallery, Posters, the Poster Creator, Favorites, sign-in with Google, admin access, sharing and downloading all stay, working as they do today, whether or not their tables hold records. No page, menu entry, table, record, stored file, id, URL or security rule is removed or switched off.
-- What I see today: the Videos page, the Poster Creator page and the admin Videos page exist and open at their own addresses, but are not linked in the bottom bar or admin menu (5 tabs: Home, Quotes, Photo Quotes, Gallery, Favorites). This plan leaves that exactly as it is and adds the three languages to those pages too. If you want Videos and Posters linked in the menus again, say so and I will add that to the plan.
+- What I see today: the Videos page, the Poster Creator page and the admin Videos page exist and open at their own addresses, but are not linked in any menu (bottom bar: Home, Quotes, Photo Quotes, Gallery, Favorites).
+
+## Menus: Videos and Posters linked again
+
+- **Visitor app:** add **Videos** and **Posters** to the top menu and the bottom bar, linking to the existing Videos page and the existing Poster Creator. The "Make poster" button returns on each quote card, opening the existing Poster Creator. With seven items, the bottom bar slides sideways on narrow phones so every label stays readable.
+- **Home page:** the existing Videos and Poster Creator sections are shown again in the section order saved in your settings.
+- **Admin Dashboard:** add **Videos** to the admin menu and overview, linking to the existing admin Videos page. There is no admin page for poster designs in the project (it was never built), so, following "no new pages", the admin menu gets a **Poster Creator** link that opens the existing Poster Creator; your 4 poster templates stay as they are.
+- No new pages and no duplicates: only links to what exists. Labels in English, Hindi and Bengali (Videos / वीडियो / ভিডিও, Posters / पोस्टर / পোস্টার).
 
 ## Decisions I propose (tell me if you want otherwise)
 
@@ -79,5 +87,5 @@ videos:        + title_bn, description_bn
 
 - Build and type check; unit tests updated/added: rotation within one language, one text quote per date per language, one photo quote per date per language, no cross-language pick.
 - Database check after migration: the five photo quotes compared field by field with today's values; duplicate date+language inserts refused.
-- Browser, phone and desktop sizes: language switch on every visitor page, no cross-language content, gallery, photo quotes, videos page, poster creator, favorites prompt, sign-in page with Google button.
+- Browser, phone and desktop sizes: language switch on every visitor page, the new Videos and Posters menu links in all three languages, no cross-language content, gallery, photo quotes, videos page, poster creator, favorites prompt, sign-in page with Google button.
 - Admin screens need a signed-in administrator, which I cannot do as you. I will ask you at that point either to allow a temporary test administrator (removed afterwards) or to walk through a short checklist yourself; the report will say clearly what was and was not tested.
