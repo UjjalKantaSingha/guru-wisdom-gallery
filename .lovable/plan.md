@@ -1,0 +1,67 @@
+# Plan: three languages with per-language quotes and photo quotes
+
+Nothing below has been started. No code or database change happens until you approve, and the app will not be published.
+
+## What I found in the app today
+
+- **Data (checked now):** 5 photo quotes (1–5 Jan 2027, each publishing at 4:00 am IST), 7 categories, 1 album, 4 gallery photos, 4 poster templates, your saved app details and profile photo. The Text Quotes list is **empty** (0 quotes), and there are no scheduled text quotes, videos or favorites yet.
+- **Languages:** an earlier, unfinished change already added Bengali to the wording list and the settings structure, but most screens still handle only English and Hindi. Because of that, the preview currently has 5 build errors (Quotes and Poster pages).
+- **Text quotes** store an English and a Hindi text on the same record; there is no "this quote is Bengali" concept.
+- **Schedule:** the database allows only one scheduled text quote per date and only one photo quote per date, for all languages together.
+- **Daily rotation** cycles through all published quotes regardless of language.
+- **Security rules** (who can read and who can edit) apply to whole tables, so they keep working unchanged when columns are added.
+
+## Backups (before anything else)
+
+I cannot see your backup list from here. Before you approve, please open **More → Database → Manage → Backups** and confirm a recent daily backup exists. I also recommend **More → Database → Manage → Settings → Export data** for a copy of the current state. Uploaded pictures are not part of backups or exports; this plan never touches stored files. I will not restore any backup, including the 25 December one.
+
+## Steps
+
+1. **Fix the 5 current build errors** so the preview builds again.
+2. **One safe database change** (details below): add a language to text quotes, scheduled text quotes and photo quotes; add Bengali fields for categories, albums, gallery captions and videos. Nothing is dropped or renamed. Your five photo quotes become English automatically, with ids, dates, pictures and publication times untouched.
+3. **Language switch everywhere:** English / हिन्दी / বাংলা on the home page and in the header. All buttons, labels, messages and notifications in the visitor app and the Admin Dashboard read from the three-language wording list; I review and correct the Bengali wording.
+4. **Text Quotes (admin):** a language selector (English, Hindi, Bengali) and one text box for that language. Save as draft or publish, edit, delete. A language filter on the list.
+5. **Schedule (existing screen, extended):** choose language + date + quote. One text quote per date per language; the same date can hold English, Hindi and Bengali. Duplicates refused with a clear message. Any future date allowed (30 days and far beyond). Edit, reschedule and delete each entry. The calendar shows the language of each entry and gets a language filter.
+6. **Photo Quotes (admin):** language selector for upload, per-picture date and time as today. One photo quote per date per language. Edit, replace, reschedule, delete each language version separately.
+7. **Visitor app shows only the selected language:** Quotes, Photo Quotes, Daily Quote, Featured, Latest, search, Favorites and the poster quote picker. When a language has no quote, a "nothing yet" message appears; another language is never substituted.
+8. **Daily Quote order per language:** the text quote scheduled for today in that language → otherwise today's photo quote in that language → otherwise the automatic rotation, now only among that language's published quotes.
+9. **Bengali for categories and settings:** Bengali name field for categories, albums and gallery captions; Bengali fields in App details (subtitle, Guru name, title, introduction, footer, section titles). I fill Bengali names for the 7 built-in categories. Guru identity fields in Bengali stay empty for you to enter; until then those labels show your English text. Existing English and Hindi values are not changed.
+10. **Tests and checks** (below), then a final report. No publishing.
+
+## Decisions I propose (tell me if you want otherwise)
+
+- For one language on one date, a scheduled text quote and a photo quote may both exist; the Daily Quote section shows the scheduled text quote first, as it does now. (Today the app refuses having both on one date.)
+- Favorites lists only saved quotes in the selected language, to honour "never show another language's quote".
+- Videos and the poster creator stay hidden as you chose earlier; their wording and fields get Bengali so they are ready when switched on.
+- The app name stays as you saved it ("Haridas Goswami Maharaj Quotes"); you can change it to "Guru Wisdom Gallery" in App details.
+
+## Technical details
+
+Single additive migration:
+
+```text
+quotes:        + language text not null default 'en' check in (en,hi,bn)
+               + text text not null default ''
+               backfill: text = text_en or text_hi; language = 'hi' when only Hindi filled
+               (a record with both gets a second Hindi record; table is empty today)
+               text_en / text_hi kept, marked DEPRECATED by comment
+               + index (language, is_published, created_at desc, id)
+daily_quotes:  + language text not null default 'en' check
+               primary key (quote_date) -> (quote_date, language)   [table is empty]
+photo_quotes:  + language text not null default 'en' check   -> 5 rows become 'en'
+               unique index (quote_date) -> unique (quote_date, language)
+categories:    + name_bn      albums: + name_bn
+photos:        + caption_bn, description_bn
+videos:        + title_bn, description_bn
+```
+
+- Reversible: drop the new columns and restore the two old unique keys. RLS policies and grants untouched. Generated types refresh after the migration.
+- Code: `src/lib/data.ts` (all quote and photo-quote queries take the language), `src/lib/daily.ts` (rotation over one language's ids), `src/lib/schedule.ts` (duplicate check keyed by date + language), `prefs.tsx` (`pick` for settings labels only; quote text read from `text`), `AppShell`, `QuoteCard`, `PhotoLightbox`, home, quotes, photo-quotes, favorites, poster, and admin pages quotes, daily, photo-quotes, categories, gallery, details, overview. Existing components are reused; no new scheduling system, no new services.
+- Scheduling stays as is: publication is decided by the stored time in the database, so it works with nobody signed in.
+
+## Testing
+
+- Build and type check; unit tests updated/added: rotation within one language, one text quote per date per language, one photo quote per date per language, no cross-language pick.
+- Database check after migration: the five photo quotes compared field by field with today's values; duplicate date+language inserts refused.
+- Browser, phone and desktop sizes: language switch on every visitor page, no cross-language content, gallery, photo quotes, favorites prompt, sign-in page with Google button.
+- Admin screens need a signed-in administrator, which I cannot do as you. I will ask you at that point either to allow a temporary test administrator (removed afterwards) or to walk through a short checklist yourself; the report will say clearly what was and was not tested.
