@@ -73,7 +73,7 @@ function AdminCategories() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl">{draft?.id ? "Edit category" : "Add category"}</DialogTitle>
-            <DialogDescription>Shown as a filter on the Quotes page.</DialogDescription>
+            <DialogDescription>Shown as a filter on the Post page.</DialogDescription>
           </DialogHeader>
           {draft ? (
             <div className="flex flex-col gap-4">

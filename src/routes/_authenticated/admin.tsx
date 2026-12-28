@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/admin", label: "Overview" },
-  { to: "/admin/quotes", label: "Quotes" },
+  { to: "/admin/quotes", label: "Post" },
   { to: "/admin/photo-quotes", label: "Photo Quotes" },
   { to: "/admin/categories", label: "Categories" },
   { to: "/admin/daily", label: "Schedule" },

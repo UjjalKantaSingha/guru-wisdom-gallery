@@ -2,7 +2,7 @@ import type { Lang } from "./settings";
 
 const en = {
   home: "Home",
-  quotes: "Quotes",
+  quotes: "Post",
   gallery: "Gallery",
   posters: "Posters",
   videos: "Videos",
@@ -92,7 +92,7 @@ export type TKey = keyof typeof en;
 
 const hi: Record<TKey, string> = {
   home: "मुख्य",
-  quotes: "सुविचार",
+  quotes: "पोस्ट",
   gallery: "चित्र",
   posters: "पोस्टर",
   videos: "वीडियो",
@@ -180,7 +180,7 @@ const hi: Record<TKey, string> = {
 
 const bn: Record<TKey, string> = {
   home: "হোম",
-  quotes: "বাণী",
+  quotes: "পোস্ট",
   gallery: "ছবির গ্যালারি",
   posters: "পোস্টার",
   videos: "ভিডিও",

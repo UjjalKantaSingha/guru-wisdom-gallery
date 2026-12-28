@@ -31,7 +31,7 @@ export const Route = createFileRoute("/quotes")({
     return { appName: settings.identity.appName };
   },
   head: ({ loaderData }) =>
-    pageHead(loaderData?.appName, "Quotes", "Search and browse spiritual quotes by category, in Hindi and English."),
+    pageHead(loaderData?.appName, "Post", "Search and browse spiritual quotes by category, in Hindi and English."),
   component: QuotesPage,
   errorComponent: () => <p className="p-8 text-center text-muted-foreground">Quotes could not load. Please refresh.</p>,
   notFoundComponent: () => <p className="p-8 text-center text-muted-foreground">Page not found.</p>,

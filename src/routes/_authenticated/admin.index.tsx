@@ -41,7 +41,7 @@ function AdminOverview() {
   const d = DEFAULT_SETTINGS.identity;
 
   const cards = [
-    { label: "Quotes", value: s?.quotes, to: "/admin/quotes" },
+    { label: "Post", value: s?.quotes, to: "/admin/quotes" },
     { label: "Photo quotes", value: s?.photoQuotes, to: "/admin/photo-quotes" },
     { label: "Photographs", value: s?.photos, to: "/admin/gallery" },
     { label: "Categories", value: s?.categories, to: "/admin/categories" },

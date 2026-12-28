@@ -83,7 +83,7 @@ function AdminQuotes() {
   return (
     <div>
       <PageTitle
-        title="Quotes"
+        title="Post"
         description="Add only authentic, verified teachings. Each quote can have an English and a Hindi version."
         action={
           <Button className="rounded-full" onClick={() => setDraft(EMPTY)}>
