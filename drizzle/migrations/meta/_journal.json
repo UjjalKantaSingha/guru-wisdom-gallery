@@ -43,6 +43,13 @@
       "when": 1798247053247,
       "tag": "0005_one_photo_quote_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798422918617,
+      "tag": "0006_photo_quotes_language",
+      "breakpoints": true
     }
   ]
 }

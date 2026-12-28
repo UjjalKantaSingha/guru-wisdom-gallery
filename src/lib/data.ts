@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { pickDailyQuoteId } from "./daily";
-import { mergeSettings } from "./settings";
+import { mergeSettings, type Lang } from "./settings";
 
 export type Quote = Tables<"quotes">;
 export type Category = Tables<"categories">;
@@ -157,38 +157,37 @@ export const photosQuery = queryOptions({
 
 // Visitors only get what has been published. The database enforces the same rule, so a
 // scheduled item appears by itself once its time arrives, with nobody signed in.
-export const photoQuotesQuery = queryOptions({
-  queryKey: ["photo-quotes"],
-  queryFn: async () =>
-    ok(
-      await supabase
-        .from("photo_quotes")
-        .select("*")
-        .lte("publish_at", new Date().toISOString())
-        .order("quote_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .order("id")
-        .limit(1000),
-    ),
-});
+export function photoQuotesQuery(lang: Lang) {
+  return queryOptions({
+    queryKey: ["photo-quotes", "list", lang],
+    queryFn: async () =>
+      ok(
+        await supabase
+          .from("photo_quotes")
+          .select("*")
+          .eq("language", lang)
+          .lte("publish_at", new Date().toISOString())
+          .order("quote_date", { ascending: false })
+          .order("created_at", { ascending: false })
+          .order("id")
+          .limit(1000),
+      ),
+  });
+}
 
-/** The published photo quote dated today, shown with the daily quote. */
+/** The published photo quotes dated today, at most one per language. */
 export function dailyPhotoQuoteQuery(date: string) {
   return queryOptions({
     queryKey: ["photo-quotes", "daily", date],
-    queryFn: async (): Promise<PhotoQuote | null> => {
-      const rows = ok(
+    queryFn: async (): Promise<PhotoQuote[]> =>
+      ok(
         await supabase
           .from("photo_quotes")
           .select("*")
           .eq("quote_date", date)
           .lte("publish_at", new Date().toISOString())
-          .order("publish_at", { ascending: false })
-          .order("id")
-          .limit(1),
-      );
-      return rows[0] ?? null;
-    },
+          .order("language"),
+      ),
     staleTime: 60_000,
   });
 }

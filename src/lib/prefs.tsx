@@ -12,7 +12,7 @@ interface PrefsValue {
   setMode: (m: Mode) => void;
   t: (key: TKey) => string;
   /** Returns the text for the current language, falling back to the other one. */
-  pick: (en: string, hi: string, bn: string) => string;
+  pick: (en: string, hi: string, bn?: string) => string;
 }
 
 const PrefsContext = createContext<PrefsValue | null>(null);
@@ -68,8 +68,8 @@ export function PrefsProvider({
   lang === "bn"
     ? bnText || enText || hiText
     : lang === "hi"
-      ? hiText || enText || bnText
-      : enText || hiText || bnText,
+      ? hiText || enText || bnText || ""
+      : enText || hiText || bnText || "",
     }),
     [lang, mode, setLang, setMode],
   );

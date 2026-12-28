@@ -22,7 +22,7 @@ import {
   settingsQuery,
 } from "@/lib/data";
 import { pageHead } from "@/lib/head";
-import { formatQuoteDate } from "@/lib/photo-quotes";
+import { formatQuoteDate, photoQuoteIn } from "@/lib/photo-quotes";
 import { usePrefs } from "@/lib/prefs";
 import type { SectionKey } from "@/lib/settings";
 
@@ -62,7 +62,7 @@ function HomePage() {
   const { lang, setLang, t, pick } = usePrefs();
   const categories = useSuspenseQuery(categoriesQuery).data;
   const daily = useSuspenseQuery(dailyQuoteQuery(date)).data;
-  const photoOfDay = useSuspenseQuery(dailyPhotoQuoteQuery(date)).data;
+  const photoOfDay = photoQuoteIn(useSuspenseQuery(dailyPhotoQuoteQuery(date)).data, lang);
   const featured = useSuspenseQuery(featuredQuotesQuery).data;
   const latest = useSuspenseQuery(latestQuotesQuery(home.latestCount)).data;
   const photos = useSuspenseQuery(photosQuery).data;
@@ -99,8 +99,8 @@ function HomePage() {
                   url: dailyPhoto.url,
                   caption_en: dailyPhoto.title,
                   caption_hi: dailyPhoto.title,
-                  description_en: formatQuoteDate(dailyPhoto.quote_date, "en"),
-                  description_hi: formatQuoteDate(dailyPhoto.quote_date, "hi"),
+                  description_en: formatQuoteDate(dailyPhoto.quote_date, lang),
+                  description_hi: formatQuoteDate(dailyPhoto.quote_date, lang),
                 },
               ]}
               index={dailyOpen}
@@ -243,7 +243,7 @@ function HomePage() {
                 onClick={() => setLang(l)}
                 className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
-                {l === "en" ? "English" : "हिन्दी"}
+                {{ en: "English", hi: "हिन्दी", bn: "বাংলা" }[l]}
               </button>
             ))}
           </div>

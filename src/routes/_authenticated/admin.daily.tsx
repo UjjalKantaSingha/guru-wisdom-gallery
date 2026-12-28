@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { dailyKind, istDate } from "@/lib/daily";
 import { adminPhotoQuotesQuery, dailyPhotoQuoteQuery, dailyQuoteQuery, ok, quotePickerQuery } from "@/lib/data";
+import { PHOTO_QUOTE_LANG_NAMES, photoQuoteIn } from "@/lib/photo-quotes";
+import { usePrefs } from "@/lib/prefs";
 import { formatIst, publishStatus, type PublishStatus } from "@/lib/schedule";
 
 export const Route = createFileRoute("/_authenticated/admin/daily")({
@@ -21,12 +23,17 @@ function formatDate(d: string): string {
   return new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 }
 
+function languageName(l: string): string {
+  return l === "hi" || l === "bn" ? PHOTO_QUOTE_LANG_NAMES[l] : PHOTO_QUOTE_LANG_NAMES.en;
+}
+
 type Entry =
   | { kind: "text"; date: string; status: PublishStatus; text: string }
-  | { kind: "photo"; date: string; status: PublishStatus; text: string; url: string; publishAt: string | null };
+  | { kind: "photo"; date: string; status: PublishStatus; text: string; id: string; language: string; url: string; publishAt: string | null };
 
 function AdminDaily() {
   const today = istDate();
+  const { lang } = usePrefs();
   const [date, setDate] = useState(today);
   const [term, setTerm] = useState("");
   const [quoteId, setQuoteId] = useState("");
@@ -34,7 +41,7 @@ function AdminDaily() {
   const todays = useQuery(dailyQuoteQuery(today)).data;
   const picker = useQuery(quotePickerQuery(term));
   const photos = useQuery(adminPhotoQuotesQuery).data ?? [];
-  const todaysPhoto = useQuery(dailyPhotoQuoteQuery(today)).data ?? null;
+  const todaysPhoto = photoQuoteIn(useQuery(dailyPhotoQuoteQuery(today)).data ?? [], lang);
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
 
@@ -74,7 +81,7 @@ function AdminDaily() {
       text: row.quotes?.text_en || row.quotes?.text_hi || "",
     })),
     ...photos
-      .map((p): Entry => ({ kind: "photo", date: p.quote_date, status: publishStatus(p.publish_at), text: p.title || "Untitled", url: p.url, publishAt: p.publish_at }))
+      .map((p): Entry => ({ kind: "photo", date: p.quote_date, status: publishStatus(p.publish_at), text: p.title || "Untitled", id: p.id, language: p.language, url: p.url, publishAt: p.publish_at }))
       .filter((e) => e.date >= today || e.status !== "published"),
   ]
     .filter((e) => (type === "all" || e.kind === type) && (status === "all" || e.status === status))
@@ -159,7 +166,7 @@ function AdminDaily() {
           </div>
           <ul className="card-sacred divide-y divide-border">
             {entries.map((e) => (
-              <li key={`${e.kind}-${e.date}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
+              <li key={e.kind === "photo" ? e.id : `text-${e.date}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
                 <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
                   {e.kind === "photo" ? (
                     <img src={e.url} alt="" loading="lazy" className="size-14 shrink-0 rounded-md bg-muted object-contain" />
@@ -169,7 +176,7 @@ function AdminDaily() {
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary">{formatDate(e.date)}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium">{e.kind === "photo" ? "Photo quote" : "Text quote"}</span>
+                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium">{e.kind === "photo" ? `Photo quote · ${languageName(e.language)}` : "Text quote"}</span>
                       <StatusBadge status={e.status} />
                     </div>
                     <p className="mt-1 line-clamp-2 text-sm">{e.text}</p>

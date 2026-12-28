@@ -14,7 +14,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { istDate } from "@/lib/daily";
 import { adminPhotoQuotesQuery, categoriesQuery, ok, scheduledTextDatesQuery, type PhotoQuote } from "@/lib/data";
-import { formatQuoteDate, PHOTO_QUOTE_ACCEPT, photoQuoteFileProblem } from "@/lib/photo-quotes";
+import {
+  formatQuoteDate,
+  PHOTO_QUOTE_ACCEPT,
+  PHOTO_QUOTE_LANG_NAMES,
+  PHOTO_QUOTE_LANGS,
+  photoQuoteDates,
+  photoQuoteFileProblem,
+} from "@/lib/photo-quotes";
 import {
   choiceFrom,
   dateProblem,
@@ -26,6 +33,7 @@ import {
   resolvePublishAt,
   type PublishMode,
 } from "@/lib/schedule";
+import type { Lang } from "@/lib/settings";
 import { removeImage, uploadImage, uploadWithProgress, type Uploaded } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/admin/photo-quotes")({
@@ -36,6 +44,7 @@ const NONE = "none";
 
 interface Draft {
   id: string;
+  language: Lang;
   title: string;
   quote_date: string;
   category_id: string;
@@ -52,6 +61,7 @@ interface QueueItem {
   key: string;
   file: File;
   preview: string;
+  language: Lang;
   title: string;
   date: string;
   time: string;
@@ -62,7 +72,22 @@ interface QueueItem {
 
 function friendly(e: unknown): string {
   const message = e instanceof Error ? e.message : "The upload failed. Please try again.";
-  return message.includes("duplicate key") ? "Another photo quote already uses this date." : message;
+  return message.includes("duplicate key") ? "Another photo quote already uses this date in this language." : message;
+}
+
+function LanguageSelect({ id, label, value, disabled, onChange }: { id?: string; label?: string; value: Lang; disabled?: boolean; onChange: (l: Lang) => void }) {
+  return (
+    <Select value={value} disabled={disabled ?? false} onValueChange={(v) => onChange(v as Lang)}>
+      <SelectTrigger {...(id ? { id } : {})} {...(label ? { "aria-label": label } : {})} className="w-full">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {PHOTO_QUOTE_LANGS.map((l) => (
+          <SelectItem key={l} value={l}>{PHOTO_QUOTE_LANG_NAMES[l]}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
 
 function AdminPhotoQuotes() {
@@ -73,6 +98,9 @@ function AdminPhotoQuotes() {
   const input = useRef<HTMLInputElement | null>(null);
   const categoryId = useId();
   const modeId = useId();
+  const languageId = useId();
+  /** The language being managed: filters the list and is given to newly chosen pictures. */
+  const [language, setLanguage] = useState<Lang>("en");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [preview, setPreview] = useState("");
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -91,7 +119,7 @@ function AdminPhotoQuotes() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const photoDates = (exceptId?: string) => new Set(items.filter((p) => p.id !== exceptId).map((p) => p.quote_date));
+  const shownItems = items.filter((p) => p.language === language);
 
   function choose(files: FileList | null) {
     const chosen = Array.from(files ?? []);
@@ -108,8 +136,12 @@ function AdminPhotoQuotes() {
       if (first) setDraft({ ...draft, file: first });
       return;
     }
-    // Each picture gets the next day that has no daily quote yet.
-    const taken = new Set([...photoDates(), ...textDates, ...queue.map((q) => q.date)]);
+    // Each picture gets the next day that has no daily quote in this language yet.
+    const taken = new Set([
+      ...photoQuoteDates(items, language),
+      ...textDates,
+      ...queue.filter((q) => q.language === language).map((q) => q.date),
+    ]);
     const dates = freeDates(istDate(), good.length, taken);
     setQueue((q) => [
       ...q,
@@ -117,6 +149,7 @@ function AdminPhotoQuotes() {
         key: crypto.randomUUID(),
         file: f,
         preview: URL.createObjectURL(f),
+        language,
         title: "",
         date: dates[i] ?? "",
         time: DEFAULT_PUBLISH_TIME,
@@ -137,8 +170,11 @@ function AdminPhotoQuotes() {
   }
 
   function queueProblem(item: QueueItem): string | null {
-    const others = new Set(queue.filter((q) => q.key !== item.key).map((q) => q.date));
-    return dateProblem(item.date, photoDates(), textDates) ?? (others.has(item.date) ? "Two pictures here have the same date." : null);
+    const others = new Set(queue.filter((q) => q.key !== item.key && q.language === item.language).map((q) => q.date));
+    return (
+      dateProblem(item.date, photoQuoteDates(items, item.language), textDates) ??
+      (others.has(item.date) ? "Two pictures here have the same date and language." : null)
+    );
   }
 
   // Pictures go up one after another, so a large selection never overloads a phone connection.
@@ -160,7 +196,7 @@ function AdminPhotoQuotes() {
         ok(
           await supabase
             .from("photo_quotes")
-            .insert({ title: item.title.trim(), quote_date: item.date, publish_at, url: uploaded.url, storage_path: uploaded.path })
+            .insert({ language: item.language, title: item.title.trim(), quote_date: item.date, publish_at, url: uploaded.url, storage_path: uploaded.path })
             .select("id"),
         );
         discard(item);
@@ -181,6 +217,7 @@ function AdminPhotoQuotes() {
     const choice = choiceFrom(p.publish_at, p.quote_date);
     setDraft({
       id: p.id,
+      language: p.language as Lang,
       title: p.title,
       quote_date: p.quote_date,
       category_id: p.category_id ?? NONE,
@@ -194,13 +231,14 @@ function AdminPhotoQuotes() {
 
   async function save() {
     if (!draft) return;
-    const problem = dateProblem(draft.quote_date, photoDates(draft.id), textDates);
+    const problem = dateProblem(draft.quote_date, photoQuoteDates(items, draft.language, draft.id), textDates);
     if (problem) {
       toast.error(problem);
       return;
     }
     const done = await run(async () => {
       const details = {
+        language: draft.language,
         title: draft.title.trim(),
         quote_date: draft.quote_date,
         category_id: draft.category_id === NONE ? null : draft.category_id,
@@ -237,13 +275,26 @@ function AdminPhotoQuotes() {
     <div>
       <PageTitle
         title="Photo Quotes"
-        description="Upload quote pictures (JPG, JPEG, PNG or WEBP) and give each its own date and time. Each one appears by itself as the Daily Quote on its date. All times are India time (IST)."
+        description="Choose a language, then upload quote pictures (JPG, JPEG, PNG or WEBP) and give each its own date and time. A date can have one picture in each language, and visitors only see the one in theirs. All times are India time (IST)."
         action={
           <Button className="rounded-full" disabled={busy || uploading} onClick={() => input.current?.click()}>
             <ImagePlus /> Add photo quotes
           </Button>
         }
       />
+      <div role="group" aria-label="Photo quote language" className="mb-6 grid grid-cols-3 gap-1 rounded-full border border-border bg-card p-1 sm:max-w-md">
+        {PHOTO_QUOTE_LANGS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={language === l}
+            onClick={() => setLanguage(l)}
+            className={`min-w-0 truncate rounded-full px-2 py-1.5 text-sm font-semibold transition-colors ${language === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {PHOTO_QUOTE_LANG_NAMES[l]} ({items.filter((p) => p.language === l).length})
+          </button>
+        ))}
+      </div>
       <input
         ref={input}
         type="file"
@@ -276,6 +327,7 @@ function AdminPhotoQuotes() {
                   <img src={item.preview} alt="" className="size-20 shrink-0 rounded-md bg-muted object-contain" />
                   <div className="flex min-w-0 flex-col gap-2">
                     <Input aria-label={`Title ${i + 1}`} placeholder="Title (optional)" value={item.title} disabled={uploading} onChange={(e) => patch(item.key, { title: e.target.value })} />
+                    <LanguageSelect label={`Language ${i + 1}`} value={item.language} disabled={uploading} onChange={(l) => patch(item.key, { language: l })} />
                     <div className="grid grid-cols-2 gap-2">
                       <Input aria-label={`Date ${i + 1}`} type="date" value={item.date} disabled={uploading} aria-invalid={problem !== null} onChange={(e) => patch(item.key, { date: e.target.value })} />
                       {asDrafts ? null : (
@@ -308,7 +360,7 @@ function AdminPhotoQuotes() {
       ) : null}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((p) => {
+        {shownItems.map((p) => {
           const status = publishStatus(p.publish_at);
           return (
             <li key={p.id} className="card-sacred overflow-hidden">
@@ -333,8 +385,8 @@ function AdminPhotoQuotes() {
           );
         })}
       </ul>
-      {items.length === 0 && queue.length === 0 ? (
-        <p className="card-sacred p-8 text-center text-muted-foreground">No photo quotes yet. Tap “Add photo quotes” to upload one or many.</p>
+      {shownItems.length === 0 && queue.length === 0 ? (
+        <p className="card-sacred p-8 text-center text-muted-foreground">No {PHOTO_QUOTE_LANG_NAMES[language]} photo quotes yet. Tap “Add photo quotes” to upload one or many.</p>
       ) : null}
 
       <Dialog open={draft !== null} onOpenChange={(o) => (o || busy ? undefined : setDraft(null))}>
@@ -357,6 +409,10 @@ function AdminPhotoQuotes() {
                 </div>
               </div>
               <TextField label="Title" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} />
+              <div>
+                <Label htmlFor={languageId} className="mb-1.5 block">Language</Label>
+                <LanguageSelect id={languageId} value={draft.language} onChange={(l) => setDraft({ ...draft, language: l })} />
+              </div>
               <TextField label="Daily Quote date" type="date" value={draft.quote_date} onChange={(v) => setDraft({ ...draft, quote_date: v })} />
               <div>
                 <Label htmlFor={modeId} className="mb-1.5 block">Publishing</Label>

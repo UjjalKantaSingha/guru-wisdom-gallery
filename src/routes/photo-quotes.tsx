@@ -7,7 +7,7 @@ import { PhotoLightbox } from "@/components/PhotoLightbox";
 import { SectionHeader } from "@/components/SectionHeader";
 import { categoriesQuery, isUuid, photoQuotesQuery, settingsQuery } from "@/lib/data";
 import { pageHead } from "@/lib/head";
-import { formatQuoteDate } from "@/lib/photo-quotes";
+import { formatQuoteDate, PHOTO_QUOTE_LANGS } from "@/lib/photo-quotes";
 import { usePrefs } from "@/lib/prefs";
 
 export const Route = createFileRoute("/photo-quotes")({
@@ -19,7 +19,8 @@ export const Route = createFileRoute("/photo-quotes")({
     const [settings] = await Promise.all([
       queryClient.ensureQueryData(settingsQuery),
       queryClient.ensureQueryData(categoriesQuery),
-      queryClient.ensureQueryData(photoQuotesQuery),
+      // Every language, so switching shows the right pictures straight away.
+      ...PHOTO_QUOTE_LANGS.map((l) => queryClient.ensureQueryData(photoQuotesQuery(l))),
     ]);
     return { appName: settings.identity.appName };
   },
@@ -35,24 +36,17 @@ function PhotoQuotesPage() {
   const navigate = Route.useNavigate();
   const { t, pick, lang } = usePrefs();
   const categories = useSuspenseQuery(categoriesQuery).data;
-  const all = useSuspenseQuery(photoQuotesQuery).data;
+  const all = useSuspenseQuery(photoQuotesQuery(lang)).data;
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   const used = categories.filter((c) => all.some((p) => p.category_id === c.id));
   const active = cat && used.some((c) => c.id === cat) ? cat : "";
   const shown = active ? all.filter((p) => p.category_id === active) : all;
-  const categoryName = (id: string | null, l: "en" | "hi") => {
-    const c = categories.find((x) => x.id === id);
-    if (!c) return "";
-    return l === "hi" ? c.name_hi || c.name_en : c.name_en;
-  };
-  const items = shown.map((p) => ({
-    url: p.url,
-    caption_en: p.title,
-    caption_hi: p.title,
-    description_en: [formatQuoteDate(p.quote_date, "en"), categoryName(p.category_id, "en")].filter(Boolean).join(" · "),
-    description_hi: [formatQuoteDate(p.quote_date, "hi"), categoryName(p.category_id, "hi")].filter(Boolean).join(" · "),
-  }));
+  const items = shown.map((p) => {
+    const c = categories.find((x) => x.id === p.category_id);
+    const description = [formatQuoteDate(p.quote_date, lang), c ? pick(c.name_en, c.name_hi) : ""].filter(Boolean).join(" · ");
+    return { url: p.url, caption_en: p.title, caption_hi: p.title, description_en: description, description_hi: description };
+  });
 
   const chip = (on: boolean) =>
     `shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`;
