@@ -1,176 +1,249 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Pencil, Plus, Search, Star } from "lucide-react";
 import { useState } from "react";
 
-import { ConfirmDelete, PageTitle, TextField, useAdminAction } from "@/components/admin/fields";
-import { Badge } from "@/components/ui/badge";
+import { PageTitle, useAdminAction } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { supabase } from "@/integrations/supabase/client";
-import { categoriesQuery, cleanTerm, ok, type Quote } from "@/lib/data";
+import { TextField } from "@/components/admin/fields";
+import { getAdminPosts, createPost, updatePost, deletePost, type Post, type PostType } from "@/lib/posts";
+import { uploadImage, uploadVideo, removeImage, removeVideo } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/admin/quotes")({
-  component: AdminQuotes,
+  component: AdminPosts,
 });
 
-interface Draft {
-  id: string | null;
-  text_en: string;
-  text_hi: string;
-  source: string;
-  category_id: string;
-  is_featured: boolean;
-  is_published: boolean;
-}
-
-const EMPTY: Draft = { id: null, text_en: "", text_hi: "", source: "", category_id: "none", is_featured: false, is_published: true };
-const PAGE = 50;
-
-function AdminQuotes() {
-  const [term, setTerm] = useState("");
-  const [limit, setLimit] = useState(PAGE);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const { run, busy } = useAdminAction([["admin"], ["quotes"]]);
-  const categories = useQuery(categoriesQuery).data ?? [];
-
+function AdminPosts() {
   const list = useQuery({
-    queryKey: ["admin", "quotes", term, limit],
-    queryFn: async () => {
-      let qb = supabase.from("quotes").select("*").order("created_at", { ascending: false }).order("id").limit(limit + 1);
-      const t = cleanTerm(term);
-      if (t) qb = qb.or(`text_en.ilike.%${t}%,text_hi.ilike.%${t}%`);
-      return ok(await qb);
-    },
+    queryKey: ["admin", "posts"],
+    queryFn: getAdminPosts,
   });
-  const rows = (list.data ?? []).slice(0, limit);
-  const hasMore = (list.data ?? []).length > limit;
 
-  function edit(q: Quote) {
-    setDraft({
-      id: q.id,
-      text_en: q.text_en,
-      text_hi: q.text_hi,
-      source: q.source,
-      category_id: q.category_id ?? "none",
-      is_featured: q.is_featured,
-      is_published: q.is_published,
-    });
+  const { run, busy } = useAdminAction([["admin"], ["posts"]]);
+
+  const [type, setType] = useState<PostType>("text");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [titleEn, setTitleEn] = useState("");
+  const [titleHi, setTitleHi] = useState("");
+  const [titleBn, setTitleBn] = useState("");
+  const [contentEn, setContentEn] = useState("");
+  const [contentHi, setContentHi] = useState("");
+  const [contentBn, setContentBn] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [storagePath, setStoragePath] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<"draft" | "published">("published");
+
+  function resetForm() {
+    setEditing(null);
+    setTitleEn("");
+    setTitleHi("");
+    setTitleBn("");
+    setContentEn("");
+    setContentHi("");
+    setContentBn("");
+    setMediaUrl("");
+    setStoragePath(null);
+    setFile(null);
+    setType("text");
+    setStatus("published");
   }
 
-  async function save() {
-    if (!draft) return;
-    const values = {
-      text_en: draft.text_en.trim(),
-      text_hi: draft.text_hi.trim(),
-      source: draft.source.trim(),
-      category_id: draft.category_id === "none" ? null : draft.category_id,
-      is_featured: draft.is_featured,
-      is_published: draft.is_published,
-    };
-    const done = await run(async () => {
-      if (!values.text_en && !values.text_hi) throw new Error("Add the quote in English or Hindi");
-      if (draft.id) ok(await supabase.from("quotes").update(values).eq("id", draft.id).select("id"));
-      else ok(await supabase.from("quotes").insert(values).select("id"));
-    });
-    if (done) setDraft(null);
+  function editPost(post: Post) {
+    setEditing(post.id);
+    setType(post.post_type);
+    setTitleEn(post.title_en);
+    setTitleHi(post.title_hi);
+    setTitleBn(post.title_bn);
+    setContentEn(post.content_en);
+    setContentHi(post.content_hi);
+    setContentBn(post.content_bn);
+    setMediaUrl(post.media_url);
+    setStoragePath(post.storage_path);
+    setStatus(post.status);
+    setFile(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function savePost() {
+    await run(async () => {
+      if (type !== "text" && !file && !mediaUrl) {
+        throw new Error("Please select a photo or video.");
+      }
+
+      let uploadedUrl = mediaUrl;
+      let uploadedPath = storagePath;
+
+      if (file) {
+        const result =
+          type === "photo"
+            ? await uploadImage(file, "posts")
+            : await uploadVideo(
+                file,
+                file.name.toLowerCase().endsWith(".webm") ? "webm" : "mp4",
+                () => {},
+              );
+
+        uploadedUrl = result.url;
+        uploadedPath = result.path;
+      }
+
+      const values = {
+        post_type: type,
+        title_en: titleEn.trim(),
+        title_hi: titleHi.trim(),
+        title_bn: titleBn.trim(),
+        content_en: contentEn.trim(),
+        content_hi: contentHi.trim(),
+        content_bn: contentBn.trim(),
+        media_url: type === "text" ? "" : uploadedUrl,
+        storage_path: type === "text" ? null : uploadedPath,
+        status,
+        published_at:
+          status === "published" ? new Date().toISOString() : null,
+      };
+
+      if (editing) {
+        await updatePost(editing, values);
+      } else {
+        await createPost(values as Omit<Post, "id" | "created_at" | "updated_at">);
+      }
+    }, "Post saved successfully");
+
+    resetForm();
+  }
+
+  async function removePost(post: Post) {
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
+
+    await run(async () => {
+      await deletePost(post.id);
+      if (post.media_url) {
+        if (post.post_type === "photo") await removeImage(post.media_url);
+        if (post.post_type === "video") await removeVideo(post.media_url);
+      }
+    }, "Post deleted");
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageTitle
-        title="Post"
-        description="Add only authentic, verified teachings. Each quote can have an English and a Hindi version."
-        action={
-          <Button className="rounded-full" onClick={() => setDraft(EMPTY)}>
-            <Plus /> Add quote
-          </Button>
-        }
+        title="Post Management"
+        description="Create and manage Text, Photo and Video Posts."
       />
-      <div className="relative mb-4 max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input type="search" aria-label="Search quotes" placeholder="Search quotes…" value={term} onChange={(e) => { setTerm(e.target.value); setLimit(PAGE); }} className="pl-9" />
-      </div>
 
-      <ul className="flex flex-col gap-3">
-        {rows.map((q) => {
-          const cat = categories.find((c) => c.id === q.category_id);
-          return (
-            <li key={q.id} className="card-sacred grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4">
-              <div className="min-w-0">
-                {q.text_en ? <p className="font-display text-lg leading-snug">{q.text_en}</p> : null}
-                {q.text_hi ? <p className="mt-1 font-display text-lg leading-snug text-muted-foreground">{q.text_hi}</p> : null}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {cat ? <Badge variant="secondary">{cat.name_en}</Badge> : null}
-                  {q.is_featured ? <Badge><Star className="mr-1 size-3" /> Featured</Badge> : null}
-                  {!q.is_published ? <Badge variant="outline">Hidden</Badge> : null}
-                  {q.source ? <span className="text-xs text-muted-foreground">Source: {q.source}</span> : null}
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                <Button variant="ghost" size="icon" aria-label="Edit quote" onClick={() => edit(q)}>
-                  <Pencil />
-                </Button>
-                <ConfirmDelete
-                  title="Delete this quote?"
-                  description="It will be removed from the app, from favorites and from the daily schedule."
-                  onConfirm={() => void run(async () => { ok(await supabase.from("quotes").delete().eq("id", q.id).select("id")); }, "Quote deleted")}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {!list.isLoading && rows.length === 0 ? <p className="card-sacred p-8 text-center text-muted-foreground">No quotes found.</p> : null}
-      {hasMore ? (
-        <div className="mt-6 flex justify-center">
-          <Button variant="outline" className="rounded-full" onClick={() => setLimit((l) => l + PAGE)}>Load more</Button>
+      <section className="card-sacred space-y-4 p-4">
+        <h2 className="text-xl font-semibold">
+          {editing ? "Edit Post" : "Create New Post"}
+        </h2>
+
+        <div className="flex flex-wrap gap-2">
+          {(["text", "photo", "video"] as const).map((value) => (
+            <Button
+              key={value}
+              type="button"
+              variant={type === value ? "default" : "outline"}
+              onClick={() => {
+                setType(value);
+                setFile(null);
+                setMediaUrl("");
+                setStoragePath(null);
+              }}
+            >
+              {value === "text" ? "Text Post" : value === "photo" ? "Photo Post" : "Video Post"}
+            </Button>
+          ))}
         </div>
-      ) : null}
 
-      <Dialog open={draft !== null} onOpenChange={(o) => (o ? undefined : setDraft(null))}>
-        <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl">{draft?.id ? "Edit quote" : "Add quote"}</DialogTitle>
-            <DialogDescription>Enter the teaching exactly as your Guru gave it.</DialogDescription>
-          </DialogHeader>
-          {draft ? (
-            <div className="flex flex-col gap-4">
-              <TextField label="Quote (English)" multiline value={draft.text_en} onChange={(v) => setDraft({ ...draft, text_en: v })} />
-              <TextField label="Quote (Hindi)" multiline value={draft.text_hi} onChange={(v) => setDraft({ ...draft, text_hi: v })} />
-              <TextField label="Source (optional)" value={draft.source} onChange={(v) => setDraft({ ...draft, source: v })} hint="For your records, for example the lecture or book it came from." />
-              <div>
-                <Label htmlFor="quote-category" className="mb-1.5 block">Category</Label>
-                <Select value={draft.category_id} onValueChange={(v) => setDraft({ ...draft, category_id: v })}>
-                  <SelectTrigger id="quote-category"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No category</SelectItem>
-                    {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.name_en}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="quote-featured">Show in Featured Teachings</Label>
-                <Switch id="quote-featured" checked={draft.is_featured} onCheckedChange={(v) => setDraft({ ...draft, is_featured: v })} />
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="quote-published">Visible in the app</Label>
-                <Switch id="quote-published" checked={draft.is_published} onCheckedChange={(v) => setDraft({ ...draft, is_published: v })} />
-              </div>
+        <h3 className="font-semibold">Title</h3>
+        <TextField label="Title (English)" value={titleEn} onChange={setTitleEn} />
+        <TextField label="Title (Hindi)" value={titleHi} onChange={setTitleHi} />
+        <TextField label="Title (Bengali)" value={titleBn} onChange={setTitleBn} />
+
+        <h3 className="font-semibold">Content / Caption</h3>
+        <TextField label="Content / Caption (English)" multiline value={contentEn} onChange={setContentEn} />
+        <TextField label="Content / Caption (Hindi)" multiline value={contentHi} onChange={setContentHi} />
+        <TextField label="Content / Caption (Bengali)" multiline value={contentBn} onChange={setContentBn} />
+
+        {type !== "text" && (
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">
+              {type === "photo" ? "Upload Photo" : "Upload Video (MP4 or WebM)"}
+            </label>
+            <input
+              type="file"
+              accept={type === "photo" ? "image/*" : "video/mp4,video/webm"}
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            />
+            {mediaUrl && !file && (
+              <p className="text-sm text-muted-foreground">Existing media is attached.</p>
+            )}
+            {file && (
+              <p className="text-sm text-muted-foreground">{file.name}</p>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium">Post Status</label>
+          <select
+            className="w-full rounded-md border bg-background p-2"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as "draft" | "published")}
+          >
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={busy} onClick={() => void savePost()}>
+            {editing ? "Update Post" : "Save Post"}
+          </Button>
+          <Button variant="outline" onClick={resetForm}>
+            Clear
+          </Button>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">All Posts</h2>
+
+        {list.isLoading && <p>Loading posts...</p>}
+        {list.error && <p className="text-destructive">Unable to load posts.</p>}
+
+        {(list.data ?? []).map((post) => (
+          <article key={post.id} className="card-sacred space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">
+                {post.post_type.toUpperCase()} POST
+              </span>
+              <span className="text-sm">{post.status.toUpperCase()}</span>
             </div>
-          ) : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDraft(null)}>Cancel</Button>
-            <Button disabled={busy} onClick={() => void save()}>Save quote</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+            <h3 className="font-semibold">{post.title_en || post.title_hi || post.title_bn}</h3>
+            <p className="whitespace-pre-wrap">{post.content_en || post.content_hi || post.content_bn}</p>
+
+            {post.media_url && post.post_type === "photo" && (
+              <img src={post.media_url} alt={post.title_en || "Post image"} className="max-h-80 w-auto rounded-lg object-contain" />
+            )}
+
+            {post.media_url && post.post_type === "video" && (
+              <video src={post.media_url} controls className="max-h-80 w-full rounded-lg" />
+            )}
+
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => editPost(post)}>Edit</Button>
+              <Button variant="destructive" onClick={() => void removePost(post)}>Delete</Button>
+            </div>
+          </article>
+        ))}
+
+        {!list.isLoading && (list.data ?? []).length === 0 && (
+          <p className="card-sacred p-6 text-center text-muted-foreground">
+            No posts yet.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

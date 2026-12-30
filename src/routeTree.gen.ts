@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminDailyRouteImport } from './routes/_authenticated/admin.daily'
 import { Route as AuthenticatedAdminDetailsRouteImport } from './routes/_authenticated/admin.details'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
+import { Route as AuthenticatedAdminLegacyQuotesRouteImport } from './routes/_authenticated/admin.legacy-quotes'
 import { Route as AuthenticatedAdminPhotoQuotesRouteImport } from './routes/_authenticated/admin.photo-quotes'
 import { Route as AuthenticatedAdminQuotesRouteImport } from './routes/_authenticated/admin.quotes'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
@@ -114,6 +115,12 @@ const AuthenticatedAdminGalleryRoute =
     path: '/gallery',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminLegacyQuotesRoute =
+  AuthenticatedAdminLegacyQuotesRouteImport.update({
+    id: '/legacy-quotes',
+    path: '/legacy-quotes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPhotoQuotesRoute =
   AuthenticatedAdminPhotoQuotesRouteImport.update({
     id: '/photo-quotes',
@@ -164,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/admin/legacy-quotes': typeof AuthenticatedAdminLegacyQuotesRoute
   '/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
@@ -186,6 +194,7 @@ export interface FileRoutesByTo {
   '/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/admin/legacy-quotes': typeof AuthenticatedAdminLegacyQuotesRoute
   '/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
@@ -211,6 +220,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/daily': typeof AuthenticatedAdminDailyRoute
   '/_authenticated/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
+  '/_authenticated/admin/legacy-quotes': typeof AuthenticatedAdminLegacyQuotesRoute
   '/_authenticated/admin/photo-quotes': typeof AuthenticatedAdminPhotoQuotesRoute
   '/_authenticated/admin/quotes': typeof AuthenticatedAdminQuotesRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/admin/daily'
     | '/admin/details'
     | '/admin/gallery'
+    | '/admin/legacy-quotes'
     | '/admin/photo-quotes'
     | '/admin/quotes'
     | '/admin/videos'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/admin/daily'
     | '/admin/details'
     | '/admin/gallery'
+    | '/admin/legacy-quotes'
     | '/admin/photo-quotes'
     | '/admin/quotes'
     | '/admin/videos'
@@ -282,6 +294,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/daily'
     | '/_authenticated/admin/details'
     | '/_authenticated/admin/gallery'
+    | '/_authenticated/admin/legacy-quotes'
     | '/_authenticated/admin/photo-quotes'
     | '/_authenticated/admin/quotes'
     | '/_authenticated/admin/videos'
@@ -421,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminGalleryRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/legacy-quotes': {
+      id: '/_authenticated/admin/legacy-quotes'
+      path: '/legacy-quotes'
+      fullPath: '/admin/legacy-quotes'
+      preLoaderRoute: typeof AuthenticatedAdminLegacyQuotesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/photo-quotes': {
       id: '/_authenticated/admin/photo-quotes'
       path: '/photo-quotes'
@@ -471,6 +491,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminDailyRoute: typeof AuthenticatedAdminDailyRoute
   AuthenticatedAdminDetailsRoute: typeof AuthenticatedAdminDetailsRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
+  AuthenticatedAdminLegacyQuotesRoute: typeof AuthenticatedAdminLegacyQuotesRoute
   AuthenticatedAdminPhotoQuotesRoute: typeof AuthenticatedAdminPhotoQuotesRoute
   AuthenticatedAdminQuotesRoute: typeof AuthenticatedAdminQuotesRoute
   AuthenticatedAdminVideosRoute: typeof AuthenticatedAdminVideosRoute
@@ -482,6 +503,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminDailyRoute: AuthenticatedAdminDailyRoute,
   AuthenticatedAdminDetailsRoute: AuthenticatedAdminDetailsRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
+  AuthenticatedAdminLegacyQuotesRoute: AuthenticatedAdminLegacyQuotesRoute,
   AuthenticatedAdminPhotoQuotesRoute: AuthenticatedAdminPhotoQuotesRoute,
   AuthenticatedAdminQuotesRoute: AuthenticatedAdminQuotesRoute,
   AuthenticatedAdminVideosRoute: AuthenticatedAdminVideosRoute,

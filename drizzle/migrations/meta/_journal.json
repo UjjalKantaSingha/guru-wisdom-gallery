@@ -50,6 +50,13 @@
       "when": 1798422918617,
       "tag": "0006_photo_quotes_language",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798550166205,
+      "tag": "0007_posts_system",
+      "breakpoints": true
     }
   ]
 }
