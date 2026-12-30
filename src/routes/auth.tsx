@@ -44,6 +44,7 @@ function AuthPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [view, setView] = useState<View>("signin");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,10 +63,14 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (view === "signup") {
+        if (!name.trim()) throw new Error("Please enter your name.");
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { display_name: name.trim() },
+          },
         });
         if (error) throw error;
         if (!data.session) setNotice(t("checkEmail"));
@@ -121,6 +126,21 @@ function AuthPage() {
         ) : null}
 
         <form onSubmit={(e) => void submit(e)} className="mt-5 flex flex-col gap-4">
+          {view === "signup" ? (
+            <div>
+              <Label htmlFor="name" className="mb-1.5 block">Name</Label>
+              <Input
+                id="name"
+                type="text"
+                autoComplete="name"
+                required
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-11"
+              />
+            </div>
+          ) : null}
           <div>
             <Label htmlFor="email" className="mb-1.5 block">{t("email")}</Label>
             <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11" />
