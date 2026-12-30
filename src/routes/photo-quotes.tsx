@@ -45,7 +45,7 @@ function PhotoQuotesPage() {
   const items = shown.map((p) => {
     const c = categories.find((x) => x.id === p.category_id);
     const description = [formatQuoteDate(p.quote_date, lang), c ? pick(c.name_en, c.name_hi) : ""].filter(Boolean).join(" · ");
-    return { url: p.url, caption_en: p.title, caption_hi: p.title, description_en: description, description_hi: description };
+    return { url: p.url, caption_en: p.title, caption_hi: p.title, description_en: description, description_hi: description, engagementId: p.id, engagementType: "photo_quote" as const };
   });
 
   const chip = (on: boolean) =>

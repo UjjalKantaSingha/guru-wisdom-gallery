@@ -8,8 +8,8 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-
+import { useEffect, useState, type ReactNode } from "react";
+import { SplashScreen } from "@/components/SplashScreen";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeStyle } from "@/components/ThemeStyle";
@@ -145,17 +145,32 @@ function RootComponent() {
   );
 }
 
+
 function AppProviders() {
   const settings = useSuspenseQuery(settingsQuery).data;
+  const [showSplash, setShowSplash] = useState(false);
+
+  useEffect(() => {
+    if (sessionStorage.getItem("guru-splash-seen") !== "true") {
+      setShowSplash(true);
+    }
+  }, []);
 
   return (
-    <PrefsProvider defaultLang={settings.general.defaultLanguage} defaultMode={settings.theme.defaultMode}>
+    <PrefsProvider
+      defaultLang={settings.general.defaultLanguage}
+      defaultMode={settings.theme.defaultMode}
+    >
       <AuthProvider>
         <ThemeStyle theme={settings.theme} />
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {showSplash && (
+          <SplashScreen onComplete={() => setShowSplash(false)} />
+        )}
+        {/* Required: nested routes render here. */}
         <Outlet />
         <Toaster position="top-center" />
       </AuthProvider>
     </PrefsProvider>
   );
 }
+

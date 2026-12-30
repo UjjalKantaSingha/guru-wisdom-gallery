@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { useSettings } from "@/hooks/use-settings";
 import { usePrefs } from "@/lib/prefs";
+import { PostEngagement } from "@/components/PostEngagement";
 import { downloadBlob, fetchBlob, shareFile, shareOrCopy, whatsappUrl } from "@/lib/share";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
@@ -14,6 +15,8 @@ export interface LightboxItem {
   caption_hi: string;
   description_en: string;
   description_hi: string;
+  engagementId?: string;
+  engagementType?: "post" | "photo_quote";
 }
 
 /** Full-screen photo viewer with previous/next, download and share. */
@@ -133,6 +136,11 @@ export function PhotoLightbox({
           <div className="min-h-16 px-5 py-4 text-center">
             {caption ? <p className="font-display text-xl">{caption}</p> : null}
             {description ? <p className="mx-auto mt-1 max-w-2xl text-sm text-white/75">{description}</p> : null}
+            {photo?.engagementId && photo.engagementType ? (
+              <div className="mx-auto mt-3 max-w-2xl">
+                <PostEngagement contentType={photo.engagementType} contentId={photo.engagementId} dark />
+              </div>
+            ) : null}
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>

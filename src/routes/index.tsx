@@ -101,6 +101,8 @@ function HomePage() {
                   caption_hi: dailyPhoto.title,
                   description_en: formatQuoteDate(dailyPhoto.quote_date, lang),
                   description_hi: formatQuoteDate(dailyPhoto.quote_date, lang),
+                  engagementId: dailyPhoto.id,
+                  engagementType: "photo_quote",
                 },
               ]}
               index={dailyOpen}

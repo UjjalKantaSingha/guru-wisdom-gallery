@@ -19,6 +19,8 @@ export interface Post {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  engagementId?: string;
+  engagementType?: "post" | "photo_quote";
 }
 
 const db = supabase as any;
@@ -46,10 +48,12 @@ export async function getPublishedPosts(lang: Lang): Promise<Post[]> {
   if (postsResult.error) throw postsResult.error;
   if (photoQuotesResult.error) throw photoQuotesResult.error;
 
-  const regularPosts = (postsResult.data ?? []) as Post[];
+  const regularPosts = ((postsResult.data ?? []) as Post[]).map((post) => ({ ...post, engagementId: post.id, engagementType: "post" as const }));
 
   const photoQuotePosts: Post[] = (photoQuotesResult.data ?? []).map((quote: any) => ({
     id: `photo-quote-${quote.id}`,
+    engagementId: quote.id,
+    engagementType: "photo_quote" as const,
     post_type: "photo",
     title_en: quote.language === "en" ? quote.title : "",
     title_hi: quote.language === "hi" ? quote.title : "",

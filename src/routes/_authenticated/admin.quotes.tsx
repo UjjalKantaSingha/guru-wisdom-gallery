@@ -5,6 +5,7 @@ import { useState } from "react";
 import { PageTitle, useAdminAction } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/admin/fields";
+import { PostEngagement } from "@/components/PostEngagement";
 import { getAdminPosts, createPost, updatePost, deletePost, type Post, type PostType } from "@/lib/posts";
 import { uploadImage, uploadVideo, removeImage, removeVideo } from "@/lib/upload";
 
@@ -230,6 +231,8 @@ function AdminPosts() {
             {post.media_url && post.post_type === "video" && (
               <video src={post.media_url} controls className="max-h-80 w-full rounded-lg" />
             )}
+
+            <PostEngagement contentType="post" contentId={post.id} />
 
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => editPost(post)}>Edit</Button>

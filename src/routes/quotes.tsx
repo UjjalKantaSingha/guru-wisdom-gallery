@@ -1,12 +1,16 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Share2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { SectionHeader } from "@/components/SectionHeader";
+import { PostEngagement } from "@/components/PostEngagement";
 import { getPublishedPosts, type Post } from "@/lib/posts";
 import { pageHead } from "@/lib/head";
 import { usePrefs } from "@/lib/prefs";
+import { shareOrCopy } from "@/lib/share";
 
 export const Route = createFileRoute("/quotes")({
   head: () => pageHead("Guru Wisdom Gallery", "Post", "Spiritual posts, photos and videos."),
@@ -18,6 +22,16 @@ function PostCard({ post }: { post: Post }) {
 
   const title = pick(post.title_en, post.title_hi, post.title_bn);
   const content = pick(post.content_en, post.content_hi, post.content_bn);
+
+  async function sharePost() {
+    const text = [title, content, post.media_url].filter(Boolean).join("\n");
+    const result = await shareOrCopy(
+      `${text}\n${window.location.origin}/quotes`,
+      "Guru Wisdom Gallery",
+    );
+    if (result === "copied") toast.success("Link copied.");
+    if (result === "failed") toast.error("Sharing failed.");
+  }
 
   return (
     <article className="card-sacred mx-auto w-full max-w-2xl space-y-3 overflow-hidden p-4">
@@ -47,6 +61,24 @@ function PostCard({ post }: { post: Post }) {
           {content}
         </p>
       )}
+
+      {post.engagementId && post.engagementType ? (
+        <PostEngagement
+          contentType={post.engagementType}
+          contentId={post.engagementId}
+        />
+      ) : null}
+
+      <div className="border-t pt-2">
+        <button
+          type="button"
+          onClick={() => void sharePost()}
+          className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
+        >
+          <Share2 className="size-5" />
+          Share
+        </button>
+      </div>
     </article>
   );
 }
