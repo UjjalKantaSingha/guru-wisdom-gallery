@@ -52,11 +52,12 @@ function PostCard({ post }: { post: Post }) {
 }
 
 function PostsPage() {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
 
   const list = useQuery({
-    queryKey: ["posts", "published"],
-    queryFn: getPublishedPosts,
+    queryKey: ["posts", "published", lang],
+    queryFn: () => getPublishedPosts(lang),
+    refetchInterval: 60_000,
   });
 
   return (

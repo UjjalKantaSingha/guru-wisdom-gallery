@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Lang } from "@/lib/settings";
 
 export type PostType = "text" | "photo" | "video";
 export type PostStatus = "draft" | "published";
@@ -22,17 +23,53 @@ export interface Post {
 
 const db = supabase as any;
 
-export async function getPublishedPosts(): Promise<Post[]> {
-  const { data, error } = await db
-    .from("posts")
-    .select("*")
-    .eq("status", "published")
-    .not("published_at", "is", null)
-    .lte("published_at", new Date().toISOString())
-    .order("published_at", { ascending: false });
+export async function getPublishedPosts(lang: Lang): Promise<Post[]> {
+  const now = new Date().toISOString();
 
-  if (error) throw error;
-  return (data ?? []) as Post[];
+  const [postsResult, photoQuotesResult] = await Promise.all([
+    db
+      .from("posts")
+      .select("*")
+      .eq("status", "published")
+      .not("published_at", "is", null)
+      .lte("published_at", now)
+      .order("published_at", { ascending: false }),
+
+    db
+      .from("photo_quotes")
+      .select("id, title, language, url, storage_path, publish_at, created_at")
+      .eq("language", lang)
+      .not("publish_at", "is", null)
+      .lte("publish_at", now),
+  ]);
+
+  if (postsResult.error) throw postsResult.error;
+  if (photoQuotesResult.error) throw photoQuotesResult.error;
+
+  const regularPosts = (postsResult.data ?? []) as Post[];
+
+  const photoQuotePosts: Post[] = (photoQuotesResult.data ?? []).map((quote: any) => ({
+    id: `photo-quote-${quote.id}`,
+    post_type: "photo",
+    title_en: quote.language === "en" ? quote.title : "",
+    title_hi: quote.language === "hi" ? quote.title : "",
+    title_bn: quote.language === "bn" ? quote.title : "",
+    content_en: "",
+    content_hi: "",
+    content_bn: "",
+    media_url: quote.url,
+    storage_path: quote.storage_path ?? null,
+    status: "published",
+    published_at: quote.publish_at,
+    created_at: quote.created_at,
+    updated_at: quote.created_at,
+  }));
+
+  return [...regularPosts, ...photoQuotePosts].sort(
+    (a, b) =>
+      new Date(b.published_at ?? b.created_at).getTime() -
+      new Date(a.published_at ?? a.created_at).getTime(),
+  );
 }
 
 export async function getAdminPosts(): Promise<Post[]> {
