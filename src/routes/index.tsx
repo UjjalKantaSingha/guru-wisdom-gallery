@@ -4,7 +4,6 @@ import { Heart } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { AppShell } from "@/components/AppShell";
-import { GuruPlaceholder } from "@/components/GuruPlaceholder";
 import { PhotoLightbox } from "@/components/PhotoLightbox";
 import { QuoteCard } from "@/components/QuoteCard";
 import { ReminderButton } from "@/components/ReminderButton";
@@ -225,7 +224,13 @@ function HomePage() {
               className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
             />
           ) : (
-            <GuruPlaceholder className="ring-gold relative size-36 rounded-full sm:size-44" />
+            <img
+              src={identity.logoUrl || identity.icon192Url || "/app-icon.png"}
+              alt={guru}
+              width={176}
+              height={176}
+              className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
+            />
           )}
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-primary">
             {pick(identity.guruTitle, identity.guruTitleHi)}
