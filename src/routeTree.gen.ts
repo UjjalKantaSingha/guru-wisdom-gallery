@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BiographyRouteImport } from './routes/biography'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as PhotoQuotesRouteImport } from './routes/photo-quotes'
@@ -51,6 +52,11 @@ const AboutRoute = AboutRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BiographyRoute = BiographyRouteImport.update({
+  id: '/biography',
+  path: '/biography',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/biography': typeof BiographyRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/photo-quotes': typeof PhotoQuotesRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/biography': typeof BiographyRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/photo-quotes': typeof PhotoQuotesRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/biography': typeof BiographyRoute
   '/favorites': typeof FavoritesRoute
   '/gallery': typeof GalleryRoute
   '/photo-quotes': typeof PhotoQuotesRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/biography'
     | '/favorites'
     | '/gallery'
     | '/photo-quotes'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/biography'
     | '/favorites'
     | '/gallery'
     | '/photo-quotes'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/auth'
+    | '/biography'
     | '/favorites'
     | '/gallery'
     | '/photo-quotes'
@@ -321,6 +333,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  BiographyRoute: typeof BiographyRoute
   FavoritesRoute: typeof FavoritesRoute
   GalleryRoute: typeof GalleryRoute
   PhotoQuotesRoute: typeof PhotoQuotesRoute
@@ -361,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/biography': {
+      id: '/biography'
+      path: '/biography'
+      fullPath: '/biography'
+      preLoaderRoute: typeof BiographyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -549,6 +569,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  BiographyRoute: BiographyRoute,
   FavoritesRoute: FavoritesRoute,
   GalleryRoute: GalleryRoute,
   PhotoQuotesRoute: PhotoQuotesRoute,

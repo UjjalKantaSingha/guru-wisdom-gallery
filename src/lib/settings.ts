@@ -48,6 +48,9 @@ export interface Identity {
   introEn: string;
   introHi: string;
   introBn: string;
+  biographyEn: string;
+  biographyHi: string;
+  biographyBn: string;
   logoUrl: string;
   iconUrl: string;
   icon192Url: string;
@@ -171,6 +174,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
       "This is placeholder text. Add a short introduction to your Guru from the Admin Dashboard.",
     introHi: "यह उदाहरण पाठ है। कृपया एडमिन डैशबोर्ड से अपने गुरु का संक्षिप्त परिचय जोड़ें।",
     introBn: "এটি একটি নমুনা লেখা। অনুগ্রহ করে অ্যাডমিন ড্যাশবোর্ড থেকে আপনার গুরুর সংক্ষিপ্ত পরিচয় যোগ করুন।",
+    biographyEn: "",
+    biographyHi: "",
+    biographyBn: "",
     logoUrl: "",
     iconUrl: "",
     icon192Url: "",

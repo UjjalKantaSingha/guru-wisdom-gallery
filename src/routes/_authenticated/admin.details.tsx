@@ -48,6 +48,15 @@ function AdminDetails() {
         <TextField label="Introduction (English)" multiline value={draft.introEn} onChange={(v) => set({ introEn: v })} />
         <TextField label="Introduction (Hindi)" multiline value={draft.introHi} onChange={(v) => set({ introHi: v })} />
         <TextField label="Introduction (Bengali)" multiline value={draft.introBn} onChange={(v) => set({ introBn: v })} />
+        <div className="border-t border-border/70 pt-5">
+          <h2 className="font-display text-xl font-semibold">Guru's Biography</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Write and edit the biography separately in all three languages.
+          </p>
+        </div>
+        <TextField label="Biography (English)" multiline value={draft.biographyEn} onChange={(v) => set({ biographyEn: v })} />
+        <TextField label="Biography (Hindi)" multiline value={draft.biographyHi} onChange={(v) => set({ biographyHi: v })} />
+        <TextField label="Biography (Bengali)" multiline value={draft.biographyBn} onChange={(v) => set({ biographyBn: v })} />
         <ImageField
           label="Guru's profile photograph"
           folder="profile"

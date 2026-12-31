@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   BookImage,
+  BookOpen,
   Heart,
   Home,
   Images,
@@ -125,6 +126,16 @@ export function AppShell({ children, hideFooter = false }: { children: ReactNode
                     </SheetClose>
                   </>
                 ) : null}
+
+                <SheetClose asChild>
+                  <Link
+                    to="/biography"
+                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <BookOpen className="size-5" />
+                    {lang === "en" ? "Biography" : lang === "hi" ? "जीवनी" : "জীবনী"}
+                  </Link>
+                </SheetClose>
 
                 <SheetClose asChild>
                   <Link
