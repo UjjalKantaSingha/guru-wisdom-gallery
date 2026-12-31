@@ -225,7 +225,7 @@ function HomePage() {
             />
           ) : (
             <img
-              src={identity.logoUrl || identity.icon192Url || "/app-icon.png"}
+              src={identity.logoUrl || identity.icon192Url || "/icon-192.png"}
               alt={guru}
               width={176}
               height={176}
