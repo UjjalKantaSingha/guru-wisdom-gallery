@@ -37,13 +37,17 @@ function AdminDetails() {
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField label="App subtitle (English)" value={draft.subtitle} onChange={(v) => set({ subtitle: v })} />
           <TextField label="App subtitle (Hindi)" value={draft.subtitleHi} onChange={(v) => set({ subtitleHi: v })} />
+          <TextField label="App subtitle (Bengali)" value={draft.subtitleBn} onChange={(v) => set({ subtitleBn: v })} />
           <TextField label="Guru's name (English)" value={draft.guruName} onChange={(v) => set({ guruName: v })} />
           <TextField label="Guru's name (Hindi)" value={draft.guruNameHi} onChange={(v) => set({ guruNameHi: v })} />
+          <TextField label="Guru's name (Bengali)" value={draft.guruNameBn} onChange={(v) => set({ guruNameBn: v })} />
           <TextField label="Guru's title (English)" value={draft.guruTitle} onChange={(v) => set({ guruTitle: v })} />
           <TextField label="Guru's title (Hindi)" value={draft.guruTitleHi} onChange={(v) => set({ guruTitleHi: v })} />
+          <TextField label="Guru's title (Bengali)" value={draft.guruTitleBn} onChange={(v) => set({ guruTitleBn: v })} />
         </div>
         <TextField label="Introduction (English)" multiline value={draft.introEn} onChange={(v) => set({ introEn: v })} />
         <TextField label="Introduction (Hindi)" multiline value={draft.introHi} onChange={(v) => set({ introHi: v })} />
+        <TextField label="Introduction (Bengali)" multiline value={draft.introBn} onChange={(v) => set({ introBn: v })} />
         <ImageField
           label="Guru's profile photograph"
           folder="profile"

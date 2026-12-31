@@ -44,7 +44,7 @@ const NAV = [
   { to: "/favorites", key: "favorites", icon: Heart },
 ] as const;
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, hideFooter = false }: { children: ReactNode; hideFooter?: boolean }) {
   const settings = useSettings();
   const { identity, general } = settings;
   const { lang, setLang, mode, setMode, t, pick } = usePrefs();
@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {identity.appName}
                     </SheetTitle>
                     <p className="truncate text-xs text-muted-foreground">
-                      {pick(identity.subtitle, identity.subtitleHi)}
+                      {pick(identity.subtitle, identity.subtitleHi, identity.subtitleBn)}
                     </p>
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {identity.appName}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
-                {pick(identity.subtitle, identity.subtitleHi)}
+                {pick(identity.subtitle, identity.subtitleHi, identity.subtitleBn)}
               </span>
             </span>
           </Link>
@@ -167,9 +167,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               size="sm"
               className="rounded-full px-3 font-semibold"
               aria-label={t("language")}
-              onClick={() => setLang(lang === "en" ? "hi" : "en")}
+              onClick={() => setLang(lang === "en" ? "hi" : lang === "hi" ? "bn" : "en")}
             >
-              {lang === "en" ? "हिन्दी" : "English"}
+              {lang === "en" ? "हिन्दी" : lang === "hi" ? "বাংলা" : "English"}
             </Button>
 
             <Button
@@ -224,9 +224,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="flex-1 pb-10">{children}</main>
 
-      <footer className="border-t border-border/70 py-6 text-center text-sm text-muted-foreground">
-        {identity.appName} · {pick(general.footerEn, general.footerHi)}
-      </footer>
+      {!hideFooter ? (
+        <footer className="border-t border-border/70 py-6 text-center text-sm text-muted-foreground">
+          {identity.appName} · {pick(general.footerEn, general.footerHi, general.footerBn)}
+        </footer>
+      ) : null}
     </div>
   );
 }
