@@ -215,23 +215,13 @@ function HomePage() {
           <div className="h-10" />
         )}
         <div className={`mx-auto flex max-w-3xl flex-col items-center px-5 text-center ${showBanner ? "-mt-20 sm:-mt-24" : ""}`}>
-          {identity.guruPhotoUrl ? (
-            <img
-              src={identity.guruPhotoUrl}
-              alt={guru}
-              width={176}
-              height={176}
-              className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
-            />
-          ) : (
-            <img
-              src={identity.logoUrl || identity.icon192Url || "/icon-192.png"}
-              alt={guru}
-              width={176}
-              height={176}
-              className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
-            />
-          )}
+          <img
+            src={identity.logoUrl || identity.icon192Url || "/icon-192.png"}
+            alt={guru}
+            width={176}
+            height={176}
+            className="ring-gold relative size-36 rounded-full object-cover sm:size-44"
+          />
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-primary">
             {pick(identity.guruTitle, identity.guruTitleHi)}
           </p>
