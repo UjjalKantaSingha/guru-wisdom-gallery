@@ -16,12 +16,31 @@ export const Route = createFileRoute("/api/public/media/$")({
         let isPublic = false;
 
         if (folder === "gallery") {
-          const { data } = await supabaseAdmin
+          const { data: photo } = await supabaseAdmin
             .from("photos")
-            .select("id")
+            .select("id, album_id")
             .eq("storage_path", path)
             .maybeSingle();
-          isPublic = !!data;
+
+          if (photo) {
+            if (!photo.album_id) {
+              isPublic = true;
+            } else {
+              const { data: album } = await supabaseAdmin
+                .from("albums")
+                .select("is_public")
+                .eq("id", photo.album_id)
+                .maybeSingle();
+              isPublic = album?.is_public === true;
+            }
+          } else {
+            const { data: album } = await supabaseAdmin
+              .from("albums")
+              .select("is_public")
+              .eq("cover_storage_path", path)
+              .maybeSingle();
+            isPublic = album?.is_public === true;
+          }
         } else if (folder === "posts") {
           const { data } = await supabaseAdmin
             .from("posts")

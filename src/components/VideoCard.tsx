@@ -10,20 +10,25 @@ export function VideoCard({ video }: { video: Video }) {
   const { t, pick } = usePrefs();
   const [open, setOpen] = useState(false);
   const id = youtubeId(video.youtube_url);
+  const uploaded = Boolean(video.video_url);
   const title = pick(video.title_en, video.title_hi);
   const description = pick(video.description_en, video.description_hi);
+  const thumbnail = video.thumbnail_url || (id ? youtubeThumb(id) : "");
 
   return (
     <>
       <button
         type="button"
-        onClick={() => (id ? setOpen(true) : window.open(video.youtube_url, "_blank", "noopener"))}
+        onClick={() => {
+          if (id || uploaded) setOpen(true);
+          else if (video.youtube_url) window.open(video.youtube_url, "_blank", "noopener");
+        }}
         className="card-sacred group flex w-full flex-col overflow-hidden text-left"
         aria-label={`${t("watch")}: ${title}`}
       >
         <span className="relative block aspect-video w-full overflow-hidden bg-muted">
-          {id ? (
-            <img src={youtubeThumb(id)} alt="" loading="lazy" className="size-full object-cover" />
+          {thumbnail ? (
+            <img src={thumbnail} alt="" loading="lazy" className="size-full object-cover" />
           ) : null}
           <span className="absolute inset-0 flex items-center justify-center bg-foreground/15">
             <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
@@ -45,7 +50,16 @@ export function VideoCard({ video }: { video: Video }) {
             <DialogTitle className="pr-6 font-display text-2xl">{title}</DialogTitle>
             <DialogDescription>{description || video.category || t("videos")}</DialogDescription>
           </DialogHeader>
-          {open && id ? (
+          {open && uploaded ? (
+            <video
+              src={video.video_url}
+              poster={thumbnail || undefined}
+              controls
+              autoPlay
+              playsInline
+              className="aspect-video w-full rounded-lg bg-black"
+            />
+          ) : open && id ? (
             <iframe
               title={title}
               src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}

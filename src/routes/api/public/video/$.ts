@@ -14,13 +14,25 @@ export const Route = createFileRoute("/api/public/video/$")({
 
         const { data: video } = await supabaseAdmin
           .from("videos")
-          .select("id")
+          .select("id, album_id")
           .eq("storage_path", path)
           .not("publish_at", "is", null)
           .lte("publish_at", now)
           .maybeSingle();
 
         if (!video) return new Response("Not found", { status: 404 });
+
+          if (video.album_id) {
+            const { data: album } = await supabaseAdmin
+              .from("albums")
+              .select("is_public")
+              .eq("id", video.album_id)
+              .maybeSingle();
+
+            if (album?.is_public !== true) {
+              return new Response("Not found", { status: 404 });
+            }
+          }
 
         const { data, error } = await supabaseAdmin.storage
           .from("videos")

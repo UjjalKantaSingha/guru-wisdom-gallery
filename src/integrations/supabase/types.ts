@@ -16,23 +16,38 @@ export type Database = {
     Tables: {
       albums: {
         Row: {
+          cover_storage_path: string | null
+          cover_url: string
           created_at: string
+          description_en: string
+          description_hi: string
           id: string
+          is_public: boolean
           name_en: string
           name_hi: string
           sort_order: number
         }
         ComputedFields: never
         Insert: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -68,15 +83,25 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -184,9 +209,11 @@ export type Database = {
           album_id: string | null
           caption_en: string
           caption_hi: string
+          caption_bn: string
           created_at: string
           description_en: string
           description_hi: string
+          description_bn: string
           id: string
           sort_order: number
           storage_path: string | null
@@ -198,9 +225,11 @@ export type Database = {
           album_id?: string | null
           caption_en?: string
           caption_hi?: string
+          caption_bn?: string
           created_at?: string
           description_en?: string
           description_hi?: string
+          description_bn?: string
           id?: string
           sort_order?: number
           storage_path?: string | null
@@ -211,9 +240,11 @@ export type Database = {
           album_id?: string | null
           caption_en?: string
           caption_hi?: string
+          caption_bn?: string
           created_at?: string
           description_en?: string
           description_hi?: string
+          description_bn?: string
           id?: string
           sort_order?: number
           storage_path?: string | null
@@ -321,6 +352,7 @@ export type Database = {
       }
       videos: {
         Row: {
+          album_id: string | null
           category: string
           created_at: string
           description_en: string
@@ -337,6 +369,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          album_id?: string | null
           category?: string
           created_at?: string
           description_en?: string
@@ -352,6 +385,7 @@ export type Database = {
           youtube_url?: string
         }
         Update: {
+          album_id?: string | null
           category?: string
           created_at?: string
           description_en?: string
@@ -366,7 +400,15 @@ export type Database = {
           video_url?: string
           youtube_url?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "videos_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
