@@ -17,7 +17,9 @@ export type Database = {
       albums: {
         Row: {
           created_at: string
+          description_bn: string | null
           id: string
+          name_bn: string | null
           name_en: string
           name_hi: string
           sort_order: number
@@ -25,14 +27,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          description_bn?: string | null
           id?: string
+          name_bn?: string | null
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
           created_at?: string
+          description_bn?: string | null
           id?: string
+          name_bn?: string | null
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -62,6 +68,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          name_bn: string | null
           name_en: string
           name_hi: string
           sort_order: number
@@ -70,6 +77,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          name_bn?: string | null
           name_en: string
           name_hi?: string
           sort_order?: number
@@ -77,6 +85,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          name_bn?: string | null
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -374,6 +383,7 @@ export type Database = {
           is_featured: boolean
           is_published: boolean
           source: string
+          text_bn: string | null
           text_en: string
           text_hi: string
         }
@@ -385,6 +395,7 @@ export type Database = {
           is_featured?: boolean
           is_published?: boolean
           source?: string
+          text_bn?: string | null
           text_en?: string
           text_hi?: string
         }
@@ -395,6 +406,7 @@ export type Database = {
           is_featured?: boolean
           is_published?: boolean
           source?: string
+          text_bn?: string | null
           text_en?: string
           text_hi?: string
         }
@@ -430,7 +442,11 @@ export type Database = {
       videos: {
         Row: {
           category: string
+          category_bn: string | null
+          category_en: string | null
+          category_hi: string | null
           created_at: string
+          description_bn: string | null
           description_en: string
           description_hi: string
           id: string
@@ -438,6 +454,7 @@ export type Database = {
           sort_order: number
           storage_path: string | null
           thumbnail_url: string
+          title_bn: string | null
           title_en: string
           title_hi: string
           video_url: string
@@ -446,7 +463,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category?: string
+          category_bn?: string | null
+          category_en?: string | null
+          category_hi?: string | null
           created_at?: string
+          description_bn?: string | null
           description_en?: string
           description_hi?: string
           id?: string
@@ -454,6 +475,7 @@ export type Database = {
           sort_order?: number
           storage_path?: string | null
           thumbnail_url?: string
+          title_bn?: string | null
           title_en: string
           title_hi?: string
           video_url?: string
@@ -461,7 +483,11 @@ export type Database = {
         }
         Update: {
           category?: string
+          category_bn?: string | null
+          category_en?: string | null
+          category_hi?: string | null
           created_at?: string
+          description_bn?: string | null
           description_en?: string
           description_hi?: string
           id?: string
@@ -469,6 +495,7 @@ export type Database = {
           sort_order?: number
           storage_path?: string | null
           thumbnail_url?: string
+          title_bn?: string | null
           title_en?: string
           title_hi?: string
           video_url?: string

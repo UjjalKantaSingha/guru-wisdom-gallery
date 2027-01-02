@@ -64,6 +64,13 @@
       "when": 1798628634470,
       "tag": "0008_post_engagement",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798911105255,
+      "tag": "0009_add_bengali_content_columns",
+      "breakpoints": true
     }
   ]
 }
