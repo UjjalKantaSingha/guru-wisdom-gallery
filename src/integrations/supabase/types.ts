@@ -16,9 +16,14 @@ export type Database = {
     Tables: {
       albums: {
         Row: {
+          cover_storage_path: string | null
+          cover_url: string
           created_at: string
           description_bn: string | null
+          description_en: string
+          description_hi: string
           id: string
+          is_public: boolean
           name_bn: string | null
           name_en: string
           name_hi: string
@@ -26,18 +31,28 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
           description_bn?: string | null
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_bn?: string | null
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
+          cover_storage_path?: string | null
+          cover_url?: string
           created_at?: string
           description_bn?: string | null
+          description_en?: string
+          description_hi?: string
           id?: string
+          is_public?: boolean
           name_bn?: string | null
           name_en?: string
           name_hi?: string
@@ -191,9 +206,11 @@ export type Database = {
       photos: {
         Row: {
           album_id: string | null
+          caption_bn: string
           caption_en: string
           caption_hi: string
           created_at: string
+          description_bn: string
           description_en: string
           description_hi: string
           id: string
@@ -205,9 +222,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           album_id?: string | null
+          caption_bn?: string
           caption_en?: string
           caption_hi?: string
           created_at?: string
+          description_bn?: string
           description_en?: string
           description_hi?: string
           id?: string
@@ -218,9 +237,11 @@ export type Database = {
         }
         Update: {
           album_id?: string | null
+          caption_bn?: string
           caption_en?: string
           caption_hi?: string
           created_at?: string
+          description_bn?: string
           description_en?: string
           description_hi?: string
           id?: string
@@ -441,6 +462,7 @@ export type Database = {
       }
       videos: {
         Row: {
+          album_id: string | null
           category: string
           category_bn: string | null
           category_en: string | null
@@ -462,6 +484,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          album_id?: string | null
           category?: string
           category_bn?: string | null
           category_en?: string | null
@@ -482,6 +505,7 @@ export type Database = {
           youtube_url?: string
         }
         Update: {
+          album_id?: string | null
           category?: string
           category_bn?: string | null
           category_en?: string | null
@@ -501,7 +525,15 @@ export type Database = {
           video_url?: string
           youtube_url?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "videos_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
