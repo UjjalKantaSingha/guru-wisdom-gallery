@@ -16,38 +16,23 @@ export type Database = {
     Tables: {
       albums: {
         Row: {
-          cover_storage_path: string | null
-          cover_url: string
           created_at: string
-          description_en: string
-          description_hi: string
           id: string
-          is_public: boolean
           name_en: string
           name_hi: string
           sort_order: number
         }
         ComputedFields: never
         Insert: {
-          cover_storage_path?: string | null
-          cover_url?: string
           created_at?: string
-          description_en?: string
-          description_hi?: string
           id?: string
-          is_public?: boolean
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
-          cover_storage_path?: string | null
-          cover_url?: string
           created_at?: string
-          description_en?: string
-          description_hi?: string
           id?: string
-          is_public?: boolean
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -83,25 +68,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          cover_storage_path?: string | null
-          cover_url?: string
           created_at?: string
-          description_en?: string
-          description_hi?: string
           id?: string
-          is_public?: boolean
           name_en: string
           name_hi?: string
           sort_order?: number
         }
         Update: {
-          cover_storage_path?: string | null
-          cover_url?: string
           created_at?: string
-          description_en?: string
-          description_hi?: string
           id?: string
-          is_public?: boolean
           name_en?: string
           name_hi?: string
           sort_order?: number
@@ -209,11 +184,9 @@ export type Database = {
           album_id: string | null
           caption_en: string
           caption_hi: string
-          caption_bn: string
           created_at: string
           description_en: string
           description_hi: string
-          description_bn: string
           id: string
           sort_order: number
           storage_path: string | null
@@ -225,11 +198,9 @@ export type Database = {
           album_id?: string | null
           caption_en?: string
           caption_hi?: string
-          caption_bn?: string
           created_at?: string
           description_en?: string
           description_hi?: string
-          description_bn?: string
           id?: string
           sort_order?: number
           storage_path?: string | null
@@ -240,11 +211,9 @@ export type Database = {
           album_id?: string | null
           caption_en?: string
           caption_hi?: string
-          caption_bn?: string
           created_at?: string
           description_en?: string
           description_hi?: string
-          description_bn?: string
           id?: string
           sort_order?: number
           storage_path?: string | null
@@ -260,6 +229,62 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      post_comments: {
+        Row: {
+          author_name: string
+          body: string
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string
+          body: string
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      post_likes: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       poster_templates: {
         Row: {
@@ -286,6 +311,58 @@ export type Database = {
           is_active?: boolean
           name?: string
           sort_order?: number
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          content_bn: string
+          content_en: string
+          content_hi: string
+          created_at: string
+          id: string
+          media_url: string
+          post_type: string
+          published_at: string | null
+          status: string
+          storage_path: string | null
+          title_bn: string
+          title_en: string
+          title_hi: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_bn?: string
+          content_en?: string
+          content_hi?: string
+          created_at?: string
+          id?: string
+          media_url?: string
+          post_type: string
+          published_at?: string | null
+          status?: string
+          storage_path?: string | null
+          title_bn?: string
+          title_en?: string
+          title_hi?: string
+          updated_at?: string
+        }
+        Update: {
+          content_bn?: string
+          content_en?: string
+          content_hi?: string
+          created_at?: string
+          id?: string
+          media_url?: string
+          post_type?: string
+          published_at?: string | null
+          status?: string
+          storage_path?: string | null
+          title_bn?: string
+          title_en?: string
+          title_hi?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -352,7 +429,6 @@ export type Database = {
       }
       videos: {
         Row: {
-          album_id: string | null
           category: string
           created_at: string
           description_en: string
@@ -369,7 +445,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          album_id?: string | null
           category?: string
           created_at?: string
           description_en?: string
@@ -385,7 +460,6 @@ export type Database = {
           youtube_url?: string
         }
         Update: {
-          album_id?: string | null
           category?: string
           created_at?: string
           description_en?: string
@@ -400,26 +474,31 @@ export type Database = {
           video_url?: string
           youtube_url?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "videos_album_id_fkey"
-            columns: ["album_id"]
-            isOneToOne: false
-            referencedRelation: "albums"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      delete_post_comment: { Args: { p_comment_id: string }; Returns: boolean }
+      get_post_like_count: {
+        Args: { p_content_id: string; p_content_type: string }
+        Returns: number
+      }
+      has_post_liked: {
+        Args: { p_content_id: string; p_content_type: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      toggle_post_like: {
+        Args: { p_content_id: string; p_content_type: string }
         Returns: boolean
       }
     }
